@@ -389,6 +389,8 @@ function useDownloader(store){
   const run=useCallback(async(t)=>{
     const b=bufs.current[t.id]||(bufs.current[t.id]={chunks:[],loaded:0,total:0});
     const ac=new AbortController();ctl.current[t.id]=ac;upd(t.id,{status:'running',msg:''});
+    let stage='fetch',blob=null;
+    const nativeDl=u=>{const a=document.createElement('a');a.href=u;a.download=t.filename;a.rel='noopener';a.target='_blank';document.body.appendChild(a);a.click();a.remove()};
     try{
       const res=await fetch(t.url,{headers:b.loaded?{Range:`bytes=${b.loaded}-`}:{},signal:ac.signal});
       if(!res.ok&&res.status!==206)throw new Error('HTTP '+res.status);
@@ -398,17 +400,28 @@ function useDownloader(store){
       b.resumable=res.headers.get('accept-ranges')==='bytes'||res.status===206;
       const rd=res.body.getReader();
       for(;;){const {done,value}=await rd.read();if(done)break;b.chunks.push(value);b.loaded+=value.length;upd(t.id,{loaded:b.loaded,total:b.total,resumable:b.resumable})}
-      const blob=new Blob(b.chunks);upd(t.id,{loaded:b.loaded,status:'saving'});
+      stage='save';
+      blob=new Blob(b.chunks);upd(t.id,{loaded:b.loaded,status:'saving'});
       if(!dlCap.current)throw new Error('SAVE_UNAVAILABLE');
       await dlCap.current.save({filename:t.filename,data:blob});
       upd(t.id,{status:'done'});delete bufs.current[t.id];
     }catch(e){
       if(e&&e.name==='AbortError')return;
+      if(e&&e.code==='declined'){upd(t.id,{status:'error',msg:'Penyimpanan dibatalkan.'});return}
+      /* Fallback otomatis: jika fetch diblokir (CORS) atau penyimpanan lewat halaman tidak tersedia,
+         serahkan ke download manager browser lewat tautan langsung. */
+      try{
+        if(stage==='save'&&blob){const u=URL.createObjectURL(blob);nativeDl(u);setTimeout(()=>URL.revokeObjectURL(u),60000)}
+        else nativeDl(t.url);
+        upd(t.id,{status:'done',total:b.total||b.loaded,loaded:b.loaded||b.total,msg:'',note:'Diserahkan ke download manager browser.'});
+        delete bufs.current[t.id];
+        store.toast('Unduhan dialihkan ke browser. Cek notifikasi unduhan.');
+        return;
+      }catch(x){}
       let msg='Unduhan gagal.';
-      if(e instanceof TypeError)msg='Server tidak mengizinkan unduhan langsung dari halaman ini (CORS). Gunakan “Buka di tab baru”.';
-      else if(e&&e.code==='declined')msg='Penyimpanan dibatalkan.';
-      else if(e&&e.code==='rejected_extension')msg='Format file ini tidak bisa disimpan dari halaman. Gunakan “Buka di tab baru”.';
+      if(e&&e.code==='rejected_extension')msg='Format file ini tidak bisa disimpan dari halaman. Gunakan “Buka di tab baru”.';
       else if(e&&e.message==='SAVE_UNAVAILABLE')msg='Penyimpanan file tidak tersedia di tampilan ini. Gunakan “Buka di tab baru”.';
+      else if(e instanceof TypeError)msg='Berkas tidak bisa diambil. Pastikan file ada di alamat tersebut, lalu gunakan “Buka di tab baru”.';
       else if(e&&e.message)msg=e.message;
       upd(t.id,{status:'error',msg});
     }
@@ -442,6 +455,7 @@ function DownloadBox({g,store,dm}){
         <div style=${{display:'flex',justifyContent:'space-between',gap:'10px',flexWrap:'wrap'}}><strong class="mono" style=${{fontSize:'13px',overflowWrap:'anywhere'}}>${t.filename}</strong>
           <span class="muted" style=${{fontSize:'13px'}}>${t.status==='running'?'Mengunduh':t.status==='paused'?'Dijeda':t.status==='saving'?'Menyimpan…':t.status==='done'?'Selesai':'Gagal'} · ${fmtBytes(t.loaded)}${t.total?' / '+fmtBytes(t.total):''}</span></div>
         <div class="bar-wrap" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow=${Math.round(p)}><div class="bar-fill" style=${{width:p+'%'}}></div></div>
+        ${t.note&&html`<div class="muted" style=${{fontSize:'13px'}}>${t.note}</div>`}
         ${t.msg&&html`<div style=${{color:'var(--bad)',fontSize:'13px'}}>${t.msg}</div>`}
         ${t.resumable===false&&html`<div class="muted" style=${{fontSize:'12px'}}>Server tidak mengumumkan dukungan resume.</div>`}
         <div style=${{display:'flex',gap:'8px'}}>
