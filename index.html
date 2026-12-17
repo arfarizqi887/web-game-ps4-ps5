@@ -26,6 +26,8 @@ header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;backgroun
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}
 .bar{display:flex;align-items:center;gap:14px;padding-block:10px;flex-wrap:wrap}
 .logo{display:flex;align-items:center;gap:10px;font:700 18px var(--font-d);letter-spacing:.08em;color:var(--text);text-decoration:none!important;white-space:nowrap}
+.beta{font:700 10px var(--font-d);letter-spacing:.16em;padding:3px 7px;border-radius:6px;border:1px solid var(--neon);color:var(--neon);background:rgba(26,163,255,.12);font-style:normal;line-height:1}
+.intro .beta{vertical-align:middle;margin-left:4px;letter-spacing:.16em}
 .logo i{width:30px;height:30px;display:grid;place-items:center;background:linear-gradient(135deg,var(--neon),#3b5bff);clip-path:polygon(25% 0,100% 0,75% 100%,0 100%);color:#04101f;font:700 11px var(--font-d);font-style:normal;letter-spacing:0}
 .search{flex:1 1 240px;min-width:0;position:relative}
 .search input{width:100%;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 12px 9px 36px;outline:none}
@@ -512,7 +514,7 @@ function Intro(){
   const skip=()=>{setSt('out');setTimeout(()=>setSt('gone'),600)};
   return html`<div class=${'intro'+(st==='out'?' out':'')} role="presentation" onClick=${skip}>
     <div class="i-logo">PS</div>
-    <div class="i-title">GAME WEB</div>
+    <div class="i-title">GAME WEB <span class="beta">BETA</span></div>
     <div class="i-line"></div>
     <div class="i-by">Made by <b>Arfa</b></div>
     <span class="i-skip">Ketuk untuk melewati</span>
@@ -771,13 +773,13 @@ function App(){
   return html`<div>
     <${Intro}/>
     <header class="top"><div class="wrap bar">
-      <a class="logo" href="#beranda"><i>PS</i><span>GAME WEB</span></a>
+      <a class="logo" href="#beranda"><i>PS</i><span>GAME WEB</span><em class="beta">BETA</em></a>
       <label class="search"><span style=${{position:'absolute',left:'-9999px'}}>Cari game</span>${Icon.search}<input id="q" type="search" placeholder="Cari game atau pengembang…" value=${q} onInput=${e=>onSearch(e.target.value)}/></label>
       <nav class="main" aria-label="Navigasi utama">${nav.map(([k,l])=>html`<a key=${k} href=${'#'+k} class=${tab===k?'on':''}>${l}</a>`)}</nav>
       <a class="chip-user" href="#akun"><span class="dot">${Icon.user}</span>${store.isAdmin?'Admin':'Tamu'}</a>
     </div></header>
     <main class="wrap">${view}</main>
-    <footer><div class="wrap">Semua judul, studio, dan sampul di situs ini adalah data contoh buatan sendiri. “PlayStation”, “PS4”, dan “PS5” adalah merek dagang Sony Interactive Entertainment; situs ini tidak berafiliasi dengan Sony.<div style=${{marginTop:'14px',textAlign:'center',fontSize:'13px',letterSpacing:'.14em'}}>Made by <b style=${{color:'var(--neon)',fontFamily:"'Chakra Petch',sans-serif",letterSpacing:'.22em',textShadow:'0 0 14px var(--glow)'}}>Arfa</b></div></div></footer>
+    <footer><div class="wrap">Semua judul, studio, dan sampul di situs ini adalah data contoh buatan sendiri. “PlayStation”, “PS4”, dan “PS5” adalah merek dagang Sony Interactive Entertainment; situs ini tidak berafiliasi dengan Sony.<div style=${{marginTop:'14px',textAlign:'center',fontSize:'13px',letterSpacing:'.14em'}}>Made by <b style=${{color:'var(--neon)',fontFamily:"'Chakra Petch',sans-serif",letterSpacing:'.22em',textShadow:'0 0 14px var(--glow)'}}>Arfa</b></div><div style=${{marginTop:'8px',textAlign:'center',fontSize:'12px',color:'var(--muted)'}}>Web masih dalam tahap pengembangan</div></div></footer>
     ${store.msg&&html`<div class="toast" role="status">${store.msg}</div>`}
   </div>`;
 }
