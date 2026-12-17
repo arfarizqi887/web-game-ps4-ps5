@@ -221,6 +221,11 @@ const sha256js=t=>{
   for(i=0;i<8;i++)for(j=3;j+1;j--){const b=(hh[i]>>(j*8))&255;res+=((b<16)?0:'')+b.toString(16)}
   return res};
 const sha256=async t=>{try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){try{return sha256js(t)}catch(x){return ''}}};
+const DEVICE_HASH='f5b9a548095ef90220a54e0917ba9f297ca0c276081bc9922fd17740dcfb88b6';
+const isPaired=()=>lsGet('dev','')===DEVICE_HASH;
+(()=>{const m=location.hash.match(/^#pair=([0-9a-fA-F]{48})$/);if(!m)return;
+  try{if(sha256js(m[1].toLowerCase())===DEVICE_HASH)lsSet('dev',DEVICE_HASH)}catch(e){}
+  history.replaceState(null,'',location.pathname+location.search+'#akun')})();
 const resizeImg=(file,W=300,H=420,q=.82)=>new Promise((res,rej)=>{
   if(!/^image\/(png|jpeg|webp)$/.test(file.type))return rej(new Error('Pilih gambar PNG, JPG, atau WebP.'));
   if(file.size>8*1024*1024)return rej(new Error('Gambar terlalu besar (maks 8 MB).'));
@@ -578,20 +583,20 @@ function Library({games,store,go}){
 function Account({store}){
   const [n,setN]=useState(''),[pw,setPw]=useState(''),[err,setErr]=useState(''),[busy,setBusy]=useState(false);
   const submit=async e=>{e.preventDefault();setErr('');setBusy(true);const ok=await store.login(n,pw);setBusy(false);
-    if(ok){setPw('');store.toast('Masuk sebagai admin.');location.hash='admin'}else setErr('Nama atau kata sandi salah.')};
+    if(ok===true){setPw('');store.toast('Masuk sebagai admin.');location.hash='admin'}else if(ok==='device')setErr('Perangkat ini tidak terdaftar sebagai perangkat admin.');else setErr('Nama atau kata sandi salah.')};
   return html`<div style=${{maxWidth:'640px'}}><h1 style=${{marginBottom:'14px'}}>Akun</h1>
     <div class="panel">
       ${store.isAdmin?html`<div><strong style=${{fontSize:'18px'}}>Admin</strong> <span class="pill ok">Masuk</span>
         <p class="muted">Anda masuk sebagai admin. Dashboard admin ada di menu atas.</p>
-        <div style=${{display:'flex',gap:'8px',flexWrap:'wrap'}}><a class="btn pri" href="#admin">Buka dashboard</a><button class="btn" type="button" onClick=${()=>{store.logout();store.toast('Anda keluar.')}}>Keluar</button></div></div>`
+        <div style=${{display:'flex',gap:'8px',flexWrap:'wrap'}}><a class="btn pri" href="#admin">Buka dashboard</a><button class="btn" type="button" onClick=${()=>{store.logout();store.toast('Anda keluar.')}}>Keluar</button><button class="btn danger" type="button" onClick=${()=>{if(window.confirm('Lepas perangkat ini dari daftar perangkat admin? Untuk login lagi, perangkat harus didaftarkan ulang lewat tautan pendaftaran.')){store.unpair();store.toast('Perangkat dilepas.')}}}>Lepas perangkat ini</button></div></div>`
       :html`<div><strong style=${{fontSize:'18px'}}>Mode tamu</strong>
-        <p class="muted">Semua pengunjung memakai akun tamu. Bookmark dan riwayat unduhan disimpan di browser ini saja. Admin dapat masuk di bawah ini.</p>
-        <form class="form" onSubmit=${submit} style=${{marginTop:'10px'}}>
+        <p class="muted">Semua pengunjung memakai akun tamu. Bookmark dan riwayat unduhan disimpan di browser ini saja.</p>
+        ${isPaired()&&html`<form class="form" onSubmit=${submit} style=${{marginTop:'10px'}}>
           <label>Nama<input id="l-name" type="text" autocomplete="off" value=${n} onInput=${e=>setN(e.target.value)}/></label>
           <label>Kata sandi<input id="l-pass" type="password" autocomplete="off" value=${pw} onInput=${e=>setPw(e.target.value)}/></label>
           ${err&&html`<div class="full" style=${{color:'var(--bad)'}}>${err}</div>`}
           <div class="full"><button class="btn pri" type="submit" disabled=${busy}>Masuk admin</button></div>
-        </form></div>`}
+        </form>`}</div>`}
       <p class="muted" style=${{fontSize:'13px',margin:'12px 0 0'}}>${store.db?'Basis data bersama aktif.':'Mode mandiri: katalog dan perubahan admin disimpan di browser ini saja.'}</p>
     </div></div>`;
 }
@@ -614,7 +619,7 @@ function Admin({games,store,all}){
   const resetLocal=()=>{if(window.confirm('Hapus semua perubahan di browser ini? Katalog akan mengikuti games.json dari GitHub.'))store.resetLocal()};
   const setFile=(i,k,v)=>setF(x=>({...x,files:x.files.map((r,j)=>j===i?{...r,[k]:v}:r)}));
   const totalDl=Object.values(store.dl).reduce((a,b)=>a+b,0);
-  if(!store.isAdmin)return html`<div class="empty"><p>Dashboard admin hanya untuk admin.</p><a class="btn pri" href="#akun">Masuk admin</a></div>`;
+  if(!store.isAdmin)return html`<div class="empty"><p>Dashboard admin hanya untuk admin.</p>${isPaired()&&html`<a class="btn pri" href="#akun">Masuk admin</a>`}</div>`;
   const load=g=>{setEdit(g.id);setF({title:g.title,platform:g.platform||'PS5',genre:g.genre,cats:g.cats.filter(c=>c!==g.genre),desc:g.desc,long:g.long||'',sizeMB:sizeText(g.sizeMB),region:(g.region||[]).join(', '),lang:(g.lang||[]).join(', '),formats:(g.formats||[]).join(', '),status:g.compat?.status||'Ya',note:g.compat?.note||'',dev:g.dev||'',srcName:g.source.name,srcUrl:g.source.url,license:g.source.license,trailer:g.trailer||'',kind:g.kind||'game',cover:g.cover||'',shots:g.shots||[],
     files:(g.files&&g.files.length?g.files:[{}]).map(x=>({label:x.label||'',format:x.format||'',url:x.url||'',managed:!!x.managed,size:sizeText(x.sizeMB)}))});window.scrollTo({top:0,behavior:'smooth'})};
   const submit=async e=>{e.preventDefault();setErr('');
@@ -701,7 +706,7 @@ function Admin({games,store,all}){
 
 /* ---------- Store: katalog bersama, akun, bookmark, riwayat ---------- */
 function useStore(){
-  const [db,setDb]=useState(null),[uid,setUid]=useState(null),[me,setMe]=useState(null),[isAdmin,setAdmin]=useState(()=>lsGet('adm','')===ADMIN_HASH);
+  const [db,setDb]=useState(null),[uid,setUid]=useState(null),[me,setMe]=useState(null),[isAdmin,setAdmin]=useState(()=>lsGet('adm','')===ADMIN_HASH&&isPaired());
   const [local,setLocal]=useState(()=>lsGet('games',{})),[remote,setRemote]=useState({}),[dl,setDl]=useState({}),[bm,setBm]=useState(()=>lsGet('bm',{})),[hist,setHist]=useState(()=>lsGet('hist',[]));
   const [recent,setRecent]=useState(()=>lsGet('recent',[])),[msg,setMsg]=useState('');
   const dbGames=useMemo(()=>{const m={...remote,...local};Object.keys(m).forEach(k=>{if(!m[k]||m[k].deleted)delete m[k]});return m},[remote,local]);
@@ -720,8 +725,9 @@ function useStore(){
     const a=base.collection('bookmarks').onSnapshot(s=>{const o={};s.docs.forEach(d=>{o[d.id]=1});setBm(o)},()=>{});
     const b=base.collection('history').onSnapshot(s=>setHist(s.docs.map(d=>d.data())),()=>{});
     return()=>{a();b()}},[base]);
-  const login=async(n,pw)=>{const h=await sha256(n.trim().toLowerCase()+':'+pw);if(h&&h===ADMIN_HASH){setAdmin(true);lsSet('adm',h);return true}return false};
+  const login=async(n,pw)=>{if(!isPaired())return 'device';const h=await sha256(n.trim().toLowerCase()+':'+pw);if(h&&h===ADMIN_HASH){setAdmin(true);lsSet('adm',h);return true}return false};
   const logout=()=>{setAdmin(false);lsSet('adm','')};
+  const unpair=()=>{setAdmin(false);lsSet('adm','');lsSet('dev','')};
   useEffect(()=>{if(db)return;
     fetch('games.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!Array.isArray(j))return;const o={};
       j.forEach(x=>{if(x&&x.id&&x.title&&x.source&&Array.isArray(x.files)&&Array.isArray(x.cats))o[x.id]=x});setRemote(o)}).catch(()=>{})},[db]);
@@ -741,7 +747,7 @@ function useStore(){
   const resetLocal=()=>{setLocal({});lsSet('games',{})};
   const setHidden=async(g,h)=>{await saveGame({...g,hidden:h})};
   const removeGame=async id=>{if(!db){setLocal(o=>{const n={...o};if(remote[id])n[id]={id,deleted:true};else delete n[id];lsSet('games',n);return n});toast('Dihapus.');return}if(db)try{await db.doc('games/'+id).delete();toast('Dihapus.')}catch(e){toast('Gagal menghapus.')}};
-  return {login,logout,db,uid,me,isAdmin,dbGames,dl,bm,hist,recent,toast,msg,toggleBm,view,record,saveGame,setHidden,removeGame,resetLocal,hidden:{}};
+  return {login,logout,unpair,db,uid,me,isAdmin,dbGames,dl,bm,hist,recent,toast,msg,toggleBm,view,record,saveGame,setHidden,removeGame,resetLocal,hidden:{}};
 }
 
 /* ---------- App ---------- */
@@ -779,7 +785,7 @@ function App(){
       <a class="chip-user" href="#akun"><span class="dot">${Icon.user}</span>${store.isAdmin?'Admin':'Tamu'}</a>
     </div></header>
     <main class="wrap">${view}</main>
-    <footer><div class="wrap">Semua judul, studio, dan sampul di situs ini adalah data contoh buatan sendiri. “PlayStation”, “PS4”, dan “PS5” adalah merek dagang Sony Interactive Entertainment; situs ini tidak berafiliasi dengan Sony.<div style=${{marginTop:'14px',textAlign:'center',fontSize:'13px',letterSpacing:'.14em'}}>Made by <b style=${{color:'var(--neon)',fontFamily:"'Chakra Petch',sans-serif",letterSpacing:'.22em',textShadow:'0 0 14px var(--glow)'}}>Arfa</b></div><div style=${{marginTop:'8px',textAlign:'center',fontSize:'12px',color:'var(--muted)'}}>Web ini masih dalam tahap pengembangan</div></div></footer>
+    <footer><div class="wrap">Semua judul, studio, dan sampul di situs ini adalah data contoh buatan sendiri. “PlayStation”, “PS4”, dan “PS5” adalah merek dagang Sony Interactive Entertainment; situs ini tidak berafiliasi dengan Sony.<div style=${{marginTop:'14px',textAlign:'center',fontSize:'13px',letterSpacing:'.14em'}}>Made by <b style=${{color:'var(--neon)',fontFamily:"'Chakra Petch',sans-serif",letterSpacing:'.22em',textShadow:'0 0 14px var(--glow)'}}>Arfa</b></div><div style=${{marginTop:'8px',textAlign:'center',fontSize:'12px',color:'var(--muted)'}}>Web masih dalam tahap pengembangan</div></div></footer>
     ${store.msg&&html`<div class="toast" role="status">${store.msg}</div>`}
   </div>`;
 }
