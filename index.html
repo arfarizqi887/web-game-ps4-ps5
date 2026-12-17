@@ -69,7 +69,8 @@ main{padding-block:22px 64px;min-height:70vh}
 @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(150px,176px);gap:14px;overflow-x:auto;padding:4px 2px 14px;scroll-snap-type:x mandatory;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
 .row>*{scroll-snap-align:start}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:12px}
+.grid .card{padding:7px 7px 10px;gap:7px}.grid .card h3{font-size:13px}.grid .card .meta{font-size:11px;gap:4px}.grid .card .pill{font-size:10.5px;padding:2px 7px}
 .card{display:flex;flex-direction:column;gap:9px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:9px 9px 12px;cursor:pointer;text-align:left;color:inherit;min-width:0;transition:transform .2s ease,border-color .2s,box-shadow .2s;text-decoration:none!important;position:relative}
 .card:hover{transform:translateY(-4px);border-color:var(--neon);box-shadow:0 14px 34px -12px var(--glow)}
 .card .cov{border-radius:9px;overflow:hidden;aspect-ratio:5/7;background:var(--bg2)}
@@ -162,8 +163,77 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
   .detail{grid-template-columns:1fr}.detail .big{max-width:280px}
   .slide{grid-template-columns:1fr;padding:24px 20px 56px}.slide .art{display:none}.hero-nav{left:20px}
 }
-@media (max-width:520px){.grid{grid-template-columns:repeat(2,1fr);gap:12px}.logo span{display:none}.file{grid-template-columns:1fr}}
+@media (max-width:520px){.grid{grid-template-columns:repeat(3,1fr);gap:8px}.grid .card{padding:5px 5px 8px}.grid .card h3{font-size:12px}.grid .card .meta .mono{display:none}.logo span{display:none}.file{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* ===== EFEK TAMBAHAN ===== */
+#fx-bg{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+#fx-glow{position:fixed;left:0;top:0;width:420px;height:420px;margin:-210px 0 0 -210px;border-radius:50%;z-index:0;pointer-events:none;background:radial-gradient(circle,rgba(39,181,255,.16),transparent 65%);transition:opacity .3s}
+#root,header.top,main,footer{position:relative;z-index:1}
+header.top{z-index:20}
+body::after{content:"";position:fixed;inset:0;z-index:2;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.018) 0 1px,transparent 1px 3px);mix-blend-mode:overlay}
+/* logo: glitch + denyut */
+.logo i{animation:pulseGlow 2.6s ease-in-out infinite}
+.logo span{position:relative}
+.logo:hover span{animation:glitch .4s steps(2) 2}
+@keyframes pulseGlow{0%,100%{box-shadow:0 0 0 0 rgba(39,181,255,.0),0 0 12px rgba(39,181,255,.35)}50%{box-shadow:0 0 0 6px rgba(39,181,255,.0),0 0 26px rgba(39,181,255,.75)}}
+@keyframes glitch{0%{text-shadow:2px 0 #ff3d71,-2px 0 #27b5ff;transform:translateX(0)}50%{text-shadow:-2px 0 #ff3d71,2px 0 #27b5ff;transform:translateX(1px)}100%{text-shadow:none;transform:none}}
+/* judul gradien bergerak */
+.slide h1,.sec h2,.detail h1{background:linear-gradient(90deg,#fff,#7be3ff,#fff);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:shine 7s linear infinite}
+@keyframes shine{to{background-position:-220% 0}}
+/* tombol: kilau menyapu */
+.btn{position:relative;overflow:hidden}
+.btn::after{content:"";position:absolute;top:0;left:-70%;width:50%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-20deg);transition:left .6s}
+.btn:hover::after{left:130%}
+.btn.pri{animation:btnPulse 3s ease-in-out infinite}
+@keyframes btnPulse{0%,100%{box-shadow:0 6px 24px -6px var(--glow)}50%{box-shadow:0 8px 34px -2px rgba(39,181,255,.7)}}
+/* kartu: tilt 3D + kilau + garis neon berputar */
+.card{transform:perspective(800px) translateY(var(--ty,0)) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transform-style:preserve-3d;will-change:transform}
+.card:hover{--ty:-5px;transform:perspective(800px) translateY(var(--ty)) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
+.card::before{content:"";position:absolute;inset:0;border-radius:14px;pointer-events:none;opacity:0;transition:opacity .25s;background:radial-gradient(circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.18),transparent 45%);z-index:2}
+.card:hover::before{opacity:1}
+.card::after{content:"";position:absolute;inset:-1px;border-radius:15px;padding:1px;pointer-events:none;opacity:0;transition:opacity .3s;background:conic-gradient(from var(--ang,0deg),transparent 0 70%,var(--neon) 85%,transparent 100%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:spin 3s linear infinite}
+.card:hover::after{opacity:1}
+@property --ang{syntax:'<angle>';initial-value:0deg;inherits:false}
+@keyframes spin{to{--ang:360deg}}
+.card .cov{position:relative}
+.card .cov::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.22) 50%,transparent 65%);transform:translateX(-120%);pointer-events:none}
+.card:hover .cov::after{transform:translateX(120%);transition:transform .8s}
+/* muncul saat scroll */
+.rv{opacity:0;transform:translateY(22px) scale(.97);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.8,.2,1)}
+.rv.in{opacity:1;transform:none}
+.card.rv.in{transform:perspective(800px) translateY(var(--ty,0)) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
+/* hero */
+.hero{box-shadow:0 0 0 1px rgba(39,181,255,.15),0 30px 80px -30px var(--glow)}
+.hero::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,transparent 0,rgba(39,181,255,.07) 50%,transparent 100%);height:30%;animation:scan 5s linear infinite}
+@keyframes scan{from{transform:translateY(-100%)}to{transform:translateY(420%)}}
+.slide .art{animation:floaty 5s ease-in-out infinite}
+@keyframes floaty{0%,100%{transform:rotate(3deg) translateY(0)}50%{transform:rotate(-1deg) translateY(-12px)}}
+.slide-bg{animation:bgmove 10s ease-in-out infinite alternate}
+@keyframes bgmove{from{transform:scale(1.2) translate(-3%,0)}to{transform:scale(1.35) translate(3%,-3%)}}
+/* ubin, chip, nav */
+.gtile{position:relative;overflow:hidden}
+.gtile::before{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent 30%,rgba(39,181,255,.18),transparent 70%);transform:translateX(-100%);transition:transform .6s}
+.gtile:hover::before{transform:translateX(100%)}
+.chip{transition:all .2s}.chip:active{transform:scale(.92)}
+.chip.on{box-shadow:0 0 14px -2px var(--glow)}
+nav.main a{position:relative;transition:color .2s,background .2s}
+nav.main a.on{animation:navGlow 2.4s ease-in-out infinite}
+@keyframes navGlow{0%,100%{box-shadow:inset 0 -2px 0 var(--neon)}50%{box-shadow:inset 0 -2px 0 var(--neon2),0 6px 16px -8px var(--glow)}}
+.pill{transition:box-shadow .2s}.card:hover .pill{box-shadow:0 0 10px -2px var(--glow)}
+.bar-fill{background-size:200% 100%;background-image:linear-gradient(90deg,#1aa3ff,#7be3ff,#1aa3ff);animation:bar 1.2s linear infinite}
+@keyframes bar{to{background-position:-200% 0}}
+.bm.on{animation:pop .35s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.5)}to{transform:scale(1)}}
+.stat b{text-shadow:0 0 16px var(--glow)}
+.toast{animation:toastIn .35s cubic-bezier(.2,1.3,.4,1)}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,20px) scale(.9)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
+main>div{animation:fade .5s ease both}
+.detail .big{animation:bigIn .7s cubic-bezier(.2,.9,.3,1) both}
+@keyframes bigIn{from{opacity:0;transform:perspective(800px) rotateY(-18deg) scale(.92)}to{opacity:1;transform:none}}
+.search input:focus{animation:focusPulse 1.6s ease-in-out infinite}
+@keyframes focusPulse{0%,100%{box-shadow:0 0 0 3px var(--glow)}50%{box-shadow:0 0 0 6px rgba(39,181,255,.12)}}
+@media (hover:none){#fx-glow{display:none}}
+@media (prefers-reduced-motion:reduce){#fx-bg,#fx-glow{display:none}.rv{opacity:1;transform:none}}
 </style>
 
 <div id="root"><div style="padding:60px 20px;text-align:center;color:#8c9dc4;font-family:system-ui">Memuat PS4 PS5 Game Web…</div></div>
@@ -535,7 +605,7 @@ function Intro(){
     <div class="i-logo">PS</div>
     <div class="i-title">GAME WEB <span class="beta">BETA</span></div>
     <div class="i-line"></div>
-    <div class="i-by">Made by <b>Arfa</b></div>
+    <div class="i-by">Made by <b>Morgan</b></div>
     <span class="i-skip">Ketuk untuk melewati</span>
   </div>`;
 }
@@ -611,7 +681,6 @@ function Account({store}){
           ${err&&html`<div class="full" style=${{color:'var(--bad)'}}>${err}</div>`}
           <div class="full"><button class="btn pri" type="submit" disabled=${busy}>Masuk admin</button></div>
         </form>`}</div>`}
-      <p class="muted" style=${{fontSize:'13px',margin:'12px 0 0'}}>${store.db?'Basis data bersama aktif.':'Mode mandiri: katalog dan perubahan admin disimpan di browser ini saja.'}</p>
     </div></div>`;
 }
 
@@ -799,11 +868,49 @@ function App(){
       <a class="chip-user" href="#akun"><span class="dot">${Icon.user}</span>${store.isAdmin?'Admin':'Tamu'}</a>
     </div></header>
     <main class="wrap">${view}</main>
-    <footer><div class="wrap">Semua judul, studio, dan sampul di situs ini adalah data contoh buatan sendiri. “PlayStation”, “PS4”, dan “PS5” adalah merek dagang Sony Interactive Entertainment; situs ini tidak berafiliasi dengan Sony.<div style=${{marginTop:'14px',textAlign:'center',fontSize:'13px',letterSpacing:'.14em'}}>Made by <b style=${{color:'var(--neon)',fontFamily:"'Chakra Petch',sans-serif",letterSpacing:'.22em',textShadow:'0 0 14px var(--glow)'}}>Arfa</b></div><div style=${{marginTop:'8px',textAlign:'center',fontSize:'12px',color:'var(--muted)'}}>Web masih dalam tahap pengembangan</div></div></footer>
+    <footer><div class="wrap">Semua judul, studio, dan sampul di situs ini adalah data contoh buatan sendiri. “PlayStation”, “PS4”, dan “PS5” adalah merek dagang Sony Interactive Entertainment; situs ini tidak berafiliasi dengan Sony.<div style=${{marginTop:'14px',textAlign:'center',fontSize:'13px',letterSpacing:'.14em'}}>Made by <b style=${{color:'var(--neon)',fontFamily:"'Chakra Petch',sans-serif",letterSpacing:'.22em',textShadow:'0 0 14px var(--glow)'}}>Morgan</b></div><div style=${{marginTop:'8px',textAlign:'center',fontSize:'12px',color:'var(--muted)'}}>Web masih dalam tahap pengembangan</div></div></footer>
     ${store.msg&&html`<div class="toast" role="status">${store.msg}</div>`}
   </div>`;
 }
 ReactDOM.createRoot(document.getElementById('root')).render(html`<${App}/>`);
+
+/* ---------- Efek visual: partikel, cahaya kursor, tilt kartu, reveal scroll ---------- */
+(()=>{
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(reduce)return;
+  /* partikel neon */
+  const cv=document.createElement('canvas');cv.id='fx-bg';document.body.prepend(cv);
+  const cx=cv.getContext('2d');let W=0,H=0,P=[];
+  const fit=()=>{const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0);
+    const n=Math.round(Math.min(70,W*H/22000));P=Array.from({length:n},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.8+.4,vx:(Math.random()-.5)*.25,vy:-(Math.random()*.4+.1),a:Math.random()*.6+.2}))};
+  fit();addEventListener('resize',fit);
+  const tick=()=>{cx.clearRect(0,0,W,H);
+    for(const p of P){p.x+=p.vx;p.y+=p.vy;if(p.y<-5){p.y=H+5;p.x=Math.random()*W}if(p.x<-5)p.x=W+5;if(p.x>W+5)p.x=-5;
+      cx.beginPath();cx.fillStyle=`rgba(123,227,255,${p.a})`;cx.shadowColor='#27b5ff';cx.shadowBlur=8;cx.arc(p.x,p.y,p.r,0,6.283);cx.fill()}
+    for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const a=P[i],b=P[j],d=Math.hypot(a.x-b.x,a.y-b.y);
+      if(d<110){cx.shadowBlur=0;cx.strokeStyle=`rgba(39,181,255,${.12*(1-d/110)})`;cx.lineWidth=1;cx.beginPath();cx.moveTo(a.x,a.y);cx.lineTo(b.x,b.y);cx.stroke()}}
+    requestAnimationFrame(tick)};
+  tick();
+  /* cahaya mengikuti kursor */
+  const gl=document.createElement('div');gl.id='fx-glow';document.body.prepend(gl);
+  /* tilt + kilau kartu */
+  addEventListener('pointermove',e=>{
+    gl.style.transform=`translate(${e.clientX}px,${e.clientY}px)`;
+    if(e.pointerType==='touch')return;
+    const c=e.target.closest&&e.target.closest('.card');
+    if(!c)return;
+    const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+    c.style.setProperty('--ry',((x-.5)*12).toFixed(2)+'deg');c.style.setProperty('--rx',((.5-y)*12).toFixed(2)+'deg');
+    c.style.setProperty('--mx',(x*100)+'%');c.style.setProperty('--my',(y*100)+'%')});
+  document.addEventListener('pointerout',e=>{const c=e.target.closest&&e.target.closest('.card');
+    if(c&&!c.contains(e.relatedTarget)){c.style.setProperty('--rx','0deg');c.style.setProperty('--ry','0deg')}});
+  /* muncul saat di-scroll */
+  const io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target)}}),{threshold:.08});
+  const scan=()=>document.querySelectorAll('.card:not(.rv),.sec:not(.rv),.panel:not(.rv),.gtile:not(.rv),.stat:not(.rv),.shots figure:not(.rv)').forEach((el,i)=>{
+    el.classList.add('rv');el.style.transitionDelay=Math.min(i%8,7)*50+'ms';io.observe(el)});
+  let t;new MutationObserver(()=>{clearTimeout(t);t=setTimeout(scan,30)}).observe(document.getElementById('root'),{childList:true,subtree:true});
+  scan();
+})();
 </script>
 
 </body></html>
