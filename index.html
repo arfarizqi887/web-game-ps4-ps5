@@ -1,0 +1,787 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>PS4 PS5 Game Web</title>
+<meta name="claude:search" content="Contoh platform katalog dan pusat unduhan game PS4 dan PS5 dengan judul fiktif buatan sendiri. Cari game, filter platform, genre, ukuran, dan region, bookmark, riwayat unduhan, unduhan terkelola dengan progres, serta dashboard admin. Tampilan gelap dengan aksen biru neon, mirip toko game.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: toko game gelap. Header lengket, hero carousel, rak horizontal, grid katalog dengan panel filter. */
+:root{
+  color-scheme: dark;
+  --bg:#050913; --bg2:#091024; --surface:#0d1730; --surface2:#122042; --line:#1c2e55;
+  --text:#e8eefc; --muted:#8c9dc4; --neon:#27b5ff; --neon2:#7be3ff; --glow:rgba(39,181,255,.38);
+  --ok:#3ddc97; --warn:#ffb84d; --bad:#ff6178;
+  --font-d:'Chakra Petch',system-ui,sans-serif; --font-b:'Inter',system-ui,sans-serif; --font-m:'JetBrains Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font:400 15px/1.55 var(--font-b);
+  background-image:radial-gradient(1200px 500px at 85% -10%,rgba(39,181,255,.12),transparent 60%),radial-gradient(900px 400px at -10% 30%,rgba(60,90,255,.08),transparent 60%);
+  background-attachment:fixed;
+  padding-left:max(0px,env(safe-area-inset-left,0px));padding-right:max(0px,env(safe-area-inset-right,0px))}
+a{color:var(--neon2);text-decoration:none} a:hover{text-decoration:underline}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--neon2);outline-offset:2px;border-radius:6px}
+h1,h2,h3{font-family:var(--font-d);margin:0;text-wrap:balance;letter-spacing:.01em}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:rgba(5,9,19,.82);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}
+.bar{display:flex;align-items:center;gap:14px;padding-block:10px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font:700 18px var(--font-d);letter-spacing:.08em;color:var(--text);text-decoration:none!important;white-space:nowrap}
+.logo i{width:30px;height:30px;display:grid;place-items:center;background:linear-gradient(135deg,var(--neon),#3b5bff);clip-path:polygon(25% 0,100% 0,75% 100%,0 100%);color:#04101f;font:700 11px var(--font-d);font-style:normal;letter-spacing:0}
+.search{flex:1 1 240px;min-width:0;position:relative}
+.search input{width:100%;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 12px 9px 36px;outline:none}
+.search input:focus{border-color:var(--neon);box-shadow:0 0 0 3px var(--glow)}
+.search svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--muted)}
+nav.main{display:flex;gap:2px;overflow-x:auto;max-width:100%;scrollbar-width:none}
+nav.main a{padding:8px 12px;border-radius:8px;color:var(--muted);font-weight:500;white-space:nowrap;text-decoration:none}
+nav.main a:hover{color:var(--text);background:var(--surface)}
+nav.main a.on{color:var(--text);background:var(--surface2);box-shadow:inset 0 -2px 0 var(--neon)}
+.chip-user{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px 12px 4px 4px;color:var(--text);font-size:13px;text-decoration:none!important;white-space:nowrap}
+.chip-user img{width:26px;height:26px;border-radius:50%}
+.chip-user .dot{width:26px;height:26px;border-radius:50%;background:var(--surface2);display:grid;place-items:center;color:var(--muted)}
+main{padding-block:22px 64px;min-height:70vh}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line);background:var(--surface2);color:var(--text);padding:9px 16px;border-radius:10px;cursor:pointer;font-weight:600;transition:transform .15s,box-shadow .15s,border-color .15s;text-decoration:none!important}
+.btn:hover{border-color:var(--neon);box-shadow:0 0 0 3px var(--glow)}
+.btn:active{transform:translateY(1px)}
+.btn.pri{background:linear-gradient(135deg,#1aa3ff,#3b6bff);border-color:transparent;color:#03101f;box-shadow:0 6px 24px -6px var(--glow)}
+.btn.pri:hover{box-shadow:0 8px 30px -4px var(--glow);filter:brightness(1.08)}
+.btn.sm{padding:6px 11px;font-size:13px;border-radius:8px}
+.btn.danger:hover{border-color:var(--bad);box-shadow:0 0 0 3px rgba(255,97,120,.3)}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.pill{display:inline-flex;align-items:center;gap:6px;font:500 12px var(--font-m);padding:3px 9px;border-radius:999px;background:rgba(39,181,255,.12);border:1px solid rgba(39,181,255,.3);color:var(--neon2);white-space:nowrap}
+.pill.mute{background:var(--surface);border-color:var(--line);color:var(--muted)}
+.pill.ok{background:rgba(61,220,151,.1);border-color:rgba(61,220,151,.3);color:var(--ok)}
+.pill.warn{background:rgba(255,184,77,.1);border-color:rgba(255,184,77,.3);color:var(--warn)}
+.sec{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:34px 0 14px}
+.sec h2{font-size:22px}
+.sec small{color:var(--muted)}
+.hero{position:relative;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--bg2);min-height:340px}
+.slide{display:grid;grid-template-columns:1.1fr .9fr;gap:24px;align-items:center;padding:34px 38px;position:relative;animation:fade .6s ease both}
+.slide-bg{position:absolute;inset:0;opacity:.55;filter:blur(40px) saturate(1.3);transform:scale(1.2)}
+.slide>*{position:relative}
+.slide h1{font-size:clamp(28px,4.4vw,48px);line-height:1.05;margin:10px 0 12px}
+.slide p{color:#c3d0ee;max-width:56ch;margin:0 0 18px}
+.slide .art{justify-self:center;width:min(100%,250px);transform:rotate(3deg);filter:drop-shadow(0 24px 40px rgba(0,0,0,.6))}
+.hero-nav{position:absolute;left:38px;bottom:16px;display:flex;gap:8px;align-items:center;z-index:2}
+.hero-nav button{width:26px;height:6px;border-radius:4px;border:0;background:rgba(255,255,255,.25);cursor:pointer;padding:0}
+.hero-nav button.on{background:var(--neon);width:40px}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(150px,176px);gap:14px;overflow-x:auto;padding:4px 2px 14px;scroll-snap-type:x mandatory;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.row>*{scroll-snap-align:start}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:16px}
+.card{display:flex;flex-direction:column;gap:9px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:9px 9px 12px;cursor:pointer;text-align:left;color:inherit;min-width:0;transition:transform .2s ease,border-color .2s,box-shadow .2s;text-decoration:none!important;position:relative}
+.card:hover{transform:translateY(-4px);border-color:var(--neon);box-shadow:0 14px 34px -12px var(--glow)}
+.card .cov{border-radius:9px;overflow:hidden;aspect-ratio:5/7;background:var(--bg2)}
+.card .cov svg{display:block;width:100%;height:100%;transition:transform .35s}
+.card:hover .cov svg{transform:scale(1.06)}
+.card h3{font-size:15px;line-height:1.2;overflow-wrap:anywhere}
+.card .meta{display:flex;flex-wrap:wrap;gap:5px;align-items:center;color:var(--muted);font-size:12px}
+.bm{position:absolute;top:14px;right:14px;width:32px;height:32px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(5,9,19,.7);color:#fff;display:grid;place-items:center;cursor:pointer;opacity:0;transition:opacity .2s}
+.card:hover .bm,.bm.on,.bm:focus-visible{opacity:1}
+.bm.on{color:var(--neon2);border-color:var(--neon)}
+.genres{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.gtile{border:1px solid var(--line);border-radius:12px;padding:16px 14px;background:linear-gradient(160deg,var(--surface2),var(--surface));cursor:pointer;text-align:left;color:var(--text);transition:.2s;font-family:var(--font-d);font-weight:600;font-size:16px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.gtile:hover{border-color:var(--neon);box-shadow:0 0 0 3px var(--glow);transform:translateY(-2px)}
+.gtile span{font:500 12px var(--font-m);color:var(--muted)}
+.notice{border:1px solid rgba(255,184,77,.35);background:rgba(255,184,77,.07);border-radius:12px;padding:12px 16px;color:#ffe2b0;font-size:14px;margin-top:22px}
+.cat{display:grid;grid-template-columns:260px 1fr;gap:24px;align-items:start}
+.filters{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;position:sticky;top:calc(env(safe-area-inset-top,0px) + 84px);display:grid;gap:16px}
+.filters h4{margin:0 0 8px;font:600 12px var(--font-m);color:var(--muted);text-transform:uppercase;letter-spacing:.1em}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--bg2);color:var(--muted);padding:5px 11px;border-radius:999px;cursor:pointer;font-size:13px}
+.chip:hover{color:var(--text);border-color:var(--neon)}
+.chip.on{background:rgba(39,181,255,.16);border-color:var(--neon);color:var(--neon2)}
+select,input[type=text],input[type=url],input[type=number],textarea{width:100%;background:var(--bg2);border:1px solid var(--line);border-radius:9px;padding:8px 10px}
+select:focus,input:focus,textarea:focus{border-color:var(--neon);outline:none;box-shadow:0 0 0 3px var(--glow)}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.empty{border:1px dashed var(--line);border-radius:14px;padding:40px 20px;text-align:center;color:var(--muted)}
+.detail{display:grid;grid-template-columns:minmax(220px,320px) 1fr;gap:34px;align-items:start}
+.detail .big{border-radius:14px;overflow:hidden;border:1px solid var(--line);box-shadow:0 30px 60px -24px var(--glow);aspect-ratio:5/7}
+.detail .big svg{display:block;width:100%;height:100%}
+.cov img,.big img,.art img{display:block;width:100%;height:100%;object-fit:cover}
+.detail h1{font-size:clamp(26px,4vw,42px);line-height:1.08;margin:10px 0}
+.specs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:18px 0}
+.specs div{background:var(--surface);padding:11px 14px;min-width:0}
+.specs dt{font:500 11px var(--font-m);color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.specs dd{margin:3px 0 0;overflow-wrap:anywhere}
+.shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.shots figure{margin:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg2)}
+.shots svg,.shots img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+.shots figure[role=button]{cursor:zoom-in;transition:border-color .15s,box-shadow .15s}.shots figure[role=button]:hover,.shots figure[role=button]:focus-visible{border-color:var(--neon);box-shadow:0 0 0 3px var(--glow);outline:none}
+.lb{position:fixed;inset:0;z-index:100;touch-action:none}
+.lb .bg{position:absolute;inset:0;background:#03060e}
+.lb .stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;touch-action:none;overflow:hidden;padding:56px 8px 40px;box-sizing:border-box;cursor:grab}
+.lb .stage img{max-width:100%;max-height:100%;object-fit:contain;user-select:none;-webkit-user-select:none;-webkit-user-drag:none;will-change:transform;border-radius:6px}
+.lb .top{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;z-index:2;color:#fff;pointer-events:none}.lb .top>*{pointer-events:auto}
+.lb .nv{position:absolute;top:50%;transform:translateY(-50%);z-index:2}.lb .nv.l{left:10px}.lb .nv.r{right:10px}
+.lb .hint{position:absolute;bottom:calc(12px + env(safe-area-inset-bottom,0px));left:0;right:0;text-align:center;font-size:12px;color:var(--muted);z-index:2;pointer-events:none}
+@media(pointer:coarse){.lb .nv{display:none}}
+.intro{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:radial-gradient(circle at 50% 38%,#0e2650 0,#050913 70%);cursor:pointer;transition:opacity .55s ease,visibility .55s}
+.intro.out{opacity:0;visibility:hidden}
+.intro .i-logo{width:88px;height:88px;border-radius:24px;display:grid;place-items:center;background:linear-gradient(135deg,#1aa3ff,#3b6bff);color:#03101f;font:700 38px 'Chakra Petch',sans-serif;box-shadow:0 0 70px 8px var(--glow);animation:iPop .85s cubic-bezier(.2,1.3,.4,1) both}
+.intro .i-title{font-family:'Chakra Petch',sans-serif;font-weight:700;letter-spacing:.35em;margin-right:-.35em;font-size:22px;color:#fff;animation:iUp .7s .5s both}
+.intro .i-line{height:2px;width:0;background:linear-gradient(90deg,transparent,var(--neon),transparent);animation:iLine .9s 1s forwards}
+.intro .i-by{color:var(--muted);font-size:15px;letter-spacing:.14em;animation:iUp .7s 1.3s both}
+.intro .i-by b{color:var(--neon);font-family:'Chakra Petch',sans-serif;letter-spacing:.22em;text-shadow:0 0 18px var(--glow)}
+.intro .i-skip{position:absolute;bottom:calc(20px + env(safe-area-inset-bottom,0px));font-size:12px;color:var(--muted);opacity:.7}
+@keyframes iPop{from{opacity:0;transform:scale(.5) rotate(-12deg)}to{opacity:1;transform:none}}
+@keyframes iUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes iLine{to{width:min(220px,60vw)}}
+@media(prefers-reduced-motion:reduce){.intro *{animation-duration:.01s!important;animation-delay:0s!important}}
+.thumbs{display:flex;gap:10px;flex-wrap:wrap}.thumbs figure{margin:0;position:relative;width:128px}.thumbs img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px;border:1px solid var(--line)}.thumbs button{position:absolute;top:4px;right:4px}
+.shots figcaption{padding:6px 10px;font-size:12px;color:var(--muted)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px}
+.file{display:grid;grid-template-columns:1fr auto;gap:10px 16px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.file:first-of-type{border-top:0}
+.bar-wrap{height:8px;border-radius:6px;background:var(--bg2);overflow:hidden;border:1px solid var(--line)}
+.bar-fill{height:100%;background:linear-gradient(90deg,#1aa3ff,#7be3ff);box-shadow:0 0 12px var(--glow);transition:width .2s}
+.task{border-top:1px solid var(--line);padding:12px 0;display:grid;gap:8px}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.steps li{counter-increment:s;display:grid;grid-template-columns:30px 1fr;gap:12px;align-items:start}
+.steps li::before{content:counter(s);width:28px;height:28px;border-radius:8px;background:var(--surface2);border:1px solid var(--line);display:grid;place-items:center;font:600 13px var(--font-m);color:var(--neon2)}
+.tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);margin-bottom:18px;overflow-x:auto}
+.tabs button{background:none;border:0;border-bottom:2px solid transparent;padding:10px 14px;color:var(--muted);cursor:pointer;font-weight:600;white-space:nowrap}
+.tabs button.on{color:var(--text);border-color:var(--neon)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:500 11px var(--font-m);color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:20px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.stat b{display:block;font:700 28px var(--font-d);color:var(--neon2);font-variant-numeric:tabular-nums}
+.stat span{color:var(--muted);font-size:13px}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.form label{display:grid;gap:5px;font-size:13px;color:var(--muted);min-width:0}
+.form .full{grid-column:1/-1}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--surface2);border:1px solid var(--neon);padding:10px 18px;border-radius:10px;z-index:50;box-shadow:0 10px 40px -8px var(--glow);max-width:calc(100vw - 32px)}
+footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;padding-block:24px calc(24px + env(safe-area-inset-bottom,0px))}
+.muted{color:var(--muted)} .mono{font-family:var(--font-m)}
+@media (max-width:860px){
+  .cat{grid-template-columns:1fr}.filters{position:static}
+  .detail{grid-template-columns:1fr}.detail .big{max-width:280px}
+  .slide{grid-template-columns:1fr;padding:24px 20px 56px}.slide .art{display:none}.hero-nav{left:20px}
+}
+@media (max-width:520px){.grid{grid-template-columns:repeat(2,1fr);gap:12px}.logo span{display:none}.file{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div id="root"><div style="padding:60px 20px;text-align:center;color:#8c9dc4;font-family:system-ui">Memuat PS4 PS5 Game Web…</div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.umd.js"></script>
+<script>
+const {useState,useEffect,useMemo,useRef,useCallback}=React;
+const html=htm.bind(React.createElement);
+
+/* ---------- Data bawaan: hanya proyek homebrew / open source yang sumbernya sudah diperiksa ---------- */
+const GENRES=['Action','Adventure','Racing','Fighting','RPG','Horror','Sports','Open World','Multiplayer'];
+const GENRE_LABEL={};
+const TEST={label:'Berkas uji 6 MB (bukan game)',format:'TXT',url:'uji/berkas-uji-6mb.txt',managed:true,sizeMB:6};
+const SMP={name:'Data contoh buatan situs',url:'',license:'Fiktif, bebas dipakai'};
+const NOTE={PS4:'Game PS4 berjalan di PS5 lewat kompatibilitas mundur.',PS5:'Dibuat khusus untuk PS5.','PS4/PS5':'Satu paket untuk dua generasi konsol.'};
+const mk=(id,title,platform,genre,extra,gb,desc)=>({id,title,platform,kind:'game',dev:'Studio Contoh',genre,cats:[genre,...extra],desc,
+  long:desc+' Judul, studio, dan deskripsi ini fiktif dan dibuat sebagai data contoh.',sizeMB:Math.round(gb*1024),region:['Global'],lang:['Indonesia','Inggris'],formats:['PKG'],
+  compat:{status:platform==='PS4'?'Ya (via kompatibilitas mundur)':'Ya',note:NOTE[platform]},source:SMP,files:[TEST]});
+const SEED=[
+ mk('vornashi-drift','Vornashi Drift','PS5','Racing',['Multiplayer'],42.5,'Balap drift di kota pelabuhan malam hari, dengan mode online hingga 12 pemain.'),
+ mk('kaldera-blade','Kaldera Blade','PS5','Action',['Adventure'],58,'Aksi pedang cepat di dalam gunung berapi yang runtuh, dengan bos besar di setiap level.'),
+ mk('marrowlight','Marrowlight','PS5','Horror',['Adventure'],36,'Horor bertahan hidup di mercusuar terbengkalai. Cahaya adalah satu-satunya senjata.'),
+ mk('obsidian-orchard','Obsidian Orchard','PS5','RPG',['Open World'],71,'RPG dunia terbuka tentang kebun ajaib yang tumbuh dari batu vulkanik.'),
+ mk('quillfern-arena','Quillfern Arena','PS5','Fighting',['Multiplayer'],28.4,'Game bertarung satu lawan satu dengan karakter tumbuhan berduri dan kombo berirama.'),
+ mk('skyharbor','Skyharbor','PS5','Open World',['Adventure'],64,'Jelajahi kota melayang dengan kabel pengait dan kapal layar udara.'),
+ mk('rivet-and-ruin','Rivet & Ruin','PS4','Action',['Adventure'],31,'Platformer aksi di pabrik robot, dengan senjata paku dan palu rakitan.'),
+ mk('tidal-lanterns','Tidal Lanterns','PS4','Adventure',[],14.8,'Petualangan santai mengumpulkan lentera di pulau-pulau pasang surut.'),
+ mk('goal-line-rush','Goal Line Rush','PS4','Sports',['Multiplayer'],22.3,'Sepak bola arcade lima lawan lima dengan aturan sederhana dan pertandingan singkat.'),
+ mk('emberfall-saga','Emberfall Saga','PS4','RPG',['Adventure'],45,'RPG taktis tentang kerajaan yang terbakar dan pasukan kecil yang mencoba menyelamatkannya.'),
+ mk('hollow-mile','Hollow Mile','PS4','Horror',[],18.2,'Horor perjalanan malam di jalan tol sepi berkabut tebal.'),
+ mk('dustline-rally','Dustline Rally','PS4','Racing',['Open World'],27.6,'Reli gurun lintas wilayah dengan mobil yang bisa dimodifikasi.'),
+ mk('echo-squad','Echo Squad','PS4/PS5','Multiplayer',['Action'],38,'Tembak-menembak tim empat lawan empat dengan peta yang berubah tiap ronde.'),
+ mk('fairway-nova','Fairway Nova','PS4/PS5','Sports',[],12.5,'Golf santai di lapangan futuristik dengan angin dan gravitasi yang berubah-ubah.')
+];
+
+/* ---------- util ---------- */
+const lsGet=(k,d)=>{try{const v=localStorage.getItem('ps2gw.'+k);return v?JSON.parse(v):d}catch(e){return d}};
+const lsSet=(k,v)=>{try{localStorage.setItem('ps2gw.'+k,JSON.stringify(v))}catch(e){}};
+const ADMIN_HASH='4ade10f77eeb738f732dc3c4000b87c531a1fa59d582ca0b17f9331e863ae040';
+const sha256js=t=>{
+  const mp=Math.pow,mw=mp(2,32),rr=(v,a)=>(v>>>a)|(v<<(32-a));
+  let s=unescape(encodeURIComponent(t)),i,j,res="";const bl=s.length*8,w=[],k=[],isC={};let hh=[],cc=0;
+  for(let c=2;cc<64;c++)if(!isC[c]){for(i=0;i<313;i+=c)isC[i]=c;if(cc<8)hh[cc]=(mp(c,.5)*mw)|0;k[cc++]=(mp(c,1/3)*mw)|0}
+  s+='\x80';while(s.length%64-56)s+='\x00';
+  for(i=0;i<s.length;i++){j=s.charCodeAt(i);w[i>>2]|=j<<((3-i)%4)*8}
+  w[w.length]=(bl/mw)|0;w[w.length]=bl;
+  for(j=0;j<w.length;){const ww=w.slice(j,j+=16),old=hh.slice(0);
+    for(i=0;i<64;i++){const w15=ww[i-15],w2=ww[i-2],a=hh[0],e=hh[4];
+      const t1=hh[7]+(rr(e,6)^rr(e,11)^rr(e,25))+((e&hh[5])^(~e&hh[6]))+k[i]+(ww[i]=(i<16)?ww[i]:(ww[i-16]+(rr(w15,7)^rr(w15,18)^(w15>>>3))+ww[i-7]+(rr(w2,17)^rr(w2,19)^(w2>>>10)))|0);
+      const t2=(rr(a,2)^rr(a,13)^rr(a,22))+((a&hh[1])^(a&hh[2])^(hh[1]&hh[2]));
+      hh=[(t1+t2)|0].concat(hh);hh[4]=(hh[4]+t1)|0;hh.length=8}
+    for(i=0;i<8;i++)hh[i]=(hh[i]+old[i])|0}
+  for(i=0;i<8;i++)for(j=3;j+1;j--){const b=(hh[i]>>(j*8))&255;res+=((b<16)?0:'')+b.toString(16)}
+  return res};
+const sha256=async t=>{try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){try{return sha256js(t)}catch(x){return ''}}};
+const resizeImg=(file,W=300,H=420,q=.82)=>new Promise((res,rej)=>{
+  if(!/^image\/(png|jpeg|webp)$/.test(file.type))return rej(new Error('Pilih gambar PNG, JPG, atau WebP.'));
+  if(file.size>8*1024*1024)return rej(new Error('Gambar terlalu besar (maks 8 MB).'));
+  const fr=new FileReader();fr.onerror=()=>rej(new Error('Gagal membaca gambar.'));
+  fr.onload=()=>{const im=new Image();im.onerror=()=>rej(new Error('Gambar tidak valid.'));
+    im.onload=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+      const sc=Math.max(W/im.width,H/im.height),w=im.width*sc,h=im.height*sc;x.fillStyle='#050913';x.fillRect(0,0,W,H);x.drawImage(im,(W-w)/2,(H-h)/2,w,h);
+      res(c.toDataURL('image/jpeg',q))};im.src=fr.result};
+  fr.readAsDataURL(file)});
+const resizeCover=file=>resizeImg(file,300,420,.82);
+const MAX_SHOTS=5;
+const cap=async n=>{try{return (await window.claude?.use?.(n))||null}catch(e){return null}};
+const fmtSize=mb=>{if(mb==null||mb==='')return 'Sesuai rilis';const g=mb/1024;return (g>=10?g.toFixed(1):g>=0.1?g.toFixed(2):g.toFixed(3))+' GB'};
+/* ukuran diketik bebas, mis. "12.5", "12,5 GB", "800 MB"; tanpa satuan = GB. Disimpan dalam MB. */
+const parseSize=t=>{t=String(t??'').trim().replace(',','.');if(!t)return null;const m=t.match(/^(\d+(?:\.\d+)?)\s*(kb|mb|gb|tb)?$/i);if(!m)return undefined;
+  const n=Number(m[1]),u=(m[2]||'gb').toLowerCase();return Math.round(n*({kb:1/1024,mb:1,gb:1024,tb:1048576}[u])*100)/100};
+const sizeText=mb=>mb==null||mb===''?'':(+(mb/1024).toFixed(3))+' GB';
+const blankFile=()=>({label:'',format:'',url:'',managed:false,size:''});
+const fmtBytes=b=>b<1048576?`${(b/1024).toFixed(0)} KB`:b<1073741824?`${(b/1048576).toFixed(1)} MB`:`${(b/1073741824).toFixed(2)} GB`;
+const fmtDate=t=>new Date(t).toLocaleString('id-ID',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,60);
+const hash=s=>{let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;return h};
+const wrapTitle=(t,n=13)=>{const w=t.split(' '),out=[];let cur='';for(const x of w){if((cur+' '+x).trim().length>n&&cur){out.push(cur);cur=x}else cur=(cur+' '+x).trim()}if(cur)out.push(cur);return out.slice(0,3)};
+const ALLOWED_EXT=['zip','txt','json','md','csv','pdf','png','jpg','webp'];
+
+/* ---------- komponen visual ---------- */
+function Cover({g,shot,seed=0}){
+  if(g.cover&&!shot)return html`<img src=${g.cover} alt=${'Sampul '+g.title}/>`;
+  const h=hash(g.id)%360,h2=(h+50+seed*40)%360,r=hash(g.id+seed);
+  const gid='c'+hash(g.id+(shot?'s':'c')+seed);
+  const lines=wrapTitle(g.title.toUpperCase());
+  if(shot){
+    return html`<svg viewBox="0 0 320 180" role="img" aria-label=${'Ilustrasi '+g.title}><defs><linearGradient id=${gid} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color=${`hsl(${h2} 70% 22%)`}/><stop offset="1" stop-color=${`hsl(${(h2+70)%360} 80% 10%)`}/></linearGradient></defs>
+      <rect width="320" height="180" fill=${`url(#${gid})`}/>
+      ${[0,1,2,3,4].map(i=>html`<rect key=${i} x=${(r>>i*3)%240} y=${20+i*28} width=${40+((r>>i)%90)} height="10" rx="5" fill=${`hsl(${h2} 90% 62%)`} opacity=${.12+i*.05}/>`)}
+      <circle cx=${80+(r%160)} cy="70" r=${34+(r%22)} fill="none" stroke=${`hsl(${h2} 95% 65%)`} stroke-width="2" opacity=".55"/>
+      <path d=${`M0 150 L${60+(r%80)} 120 L${150+(r%60)} 140 L${240+(r%50)} 105 L320 135 V180 H0Z`} fill=${`hsl(${h2} 60% 8%)`} opacity=".85"/>
+    </svg>`;
+  }
+  return html`<svg viewBox="0 0 300 420" role="img" aria-label=${'Sampul '+g.title}><defs>
+    <linearGradient id=${gid} x1="0" y1="0" x2=".8" y2="1"><stop offset="0" stop-color=${`hsl(${h} 78% 38%)`}/><stop offset="1" stop-color=${`hsl(${h2} 85% 12%)`}/></linearGradient>
+    <pattern id=${gid+'p'} width="22" height="22" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="3" height="22" fill="#fff" opacity=".07"/></pattern></defs>
+    <rect width="300" height="420" fill=${`url(#${gid})`}/><rect width="300" height="420" fill=${`url(#${gid}p)`}/>
+    <circle cx=${70+(r%160)} cy=${120+(r%60)} r=${70+(r%40)} fill=${`hsl(${h2} 95% 60%)`} opacity=".22"/>
+    <circle cx=${70+(r%160)} cy=${120+(r%60)} r=${40+(r%24)} fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2"/>
+    <path d=${`M0 ${250+(r%30)} L100 ${200+(r%40)} L190 ${240} L300 ${190+(r%30)} V420 H0Z`} fill="#050913" opacity=".55"/>
+    <rect x="0" y="0" width="300" height="34" fill="#050913" opacity=".72"/>
+    <text x="14" y="23" fill=${`hsl(${h2} 100% 72%)`} font-family="Chakra Petch,sans-serif" font-weight="700" font-size="15" letter-spacing="3">${g.platform} · CONTOH</text>
+    <rect x="0" y="300" width="300" height="120" fill="#050913" opacity=".82"/>
+    ${lines.map((l,i)=>html`<text key=${i} x="16" y=${336+i*30} fill="#fff" font-family="Chakra Petch,sans-serif" font-weight="700" font-size=${lines.length>2?24:28}>${l}</text>`)}
+    <rect x="16" y="396" width="64" height="3" fill=${`hsl(${h2} 100% 65%)`}/>
+  </svg>`;
+}
+const Icon={
+  search:html`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>`,
+  star:on=>html`<svg width="16" height="16" viewBox="0 0 24 24" fill=${on?'currentColor':'none'} stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg>`,
+  dl:html`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg>`,
+  user:html`<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>`
+};
+
+function Card({g,store,go}){
+  const on=!!store.bm[g.id];
+  return html`<div class="card" tabindex="0" role="link" onClick=${()=>go('g-'+g.id)} onKeyDown=${e=>{if(e.key==='Enter')go('g-'+g.id)}}>
+    <div class="cov"><${Cover} g=${g}/></div>
+    <button class=${'bm'+(on?' on':'')} aria-label=${on?'Hapus bookmark':'Bookmark'} aria-pressed=${on} onClick=${e=>{e.stopPropagation();store.toggleBm(g.id)}}>${Icon.star(on)}</button>
+    <h3>${g.title}</h3>
+    <div class="meta"><span class="pill">${g.platform}</span><span class="pill mute">${g.genre}</span><span class="mono">${fmtSize(g.sizeMB)}</span></div>
+    ${store.hidden[g.id]&&html`<span class="pill warn">Disembunyikan</span>`}
+  </div>`;
+}
+
+/* ---------- Beranda ---------- */
+function Hero({list,go}){
+  const [i,setI]=useState(0),[hov,setHov]=useState(false);
+  useEffect(()=>{
+    if(hov||list.length<2||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    const t=setInterval(()=>setI(x=>(x+1)%list.length),7000);return()=>clearInterval(t);
+  },[hov,list.length]);
+  if(!list.length)return null;
+  const g=list[i%list.length],h=hash(g.id)%360;
+  return html`<section class="hero" aria-label="Game unggulan" onMouseEnter=${()=>setHov(true)} onMouseLeave=${()=>setHov(false)}>
+    <div class="slide" key=${g.id}>
+      <div class="slide-bg" style=${{background:`radial-gradient(circle at 70% 40%,hsl(${h} 90% 50%),transparent 60%)`}}></div>
+      <div>
+        <span class="pill">${g.platform} · ${g.genre}</span>
+        <h1>${g.title}</h1>
+        <p>${g.desc}</p>
+        <div style=${{display:'flex',gap:'10px',flexWrap:'wrap'}}>
+          <a class="btn pri" href=${'#g-'+g.id}>${Icon.dl} Lihat & unduh</a>
+          ${g.source.url&&html`<a class="btn" href=${g.source.url} target="_blank" rel="noopener">Sumber resmi</a>`}
+        </div>
+      </div>
+      <div class="art"><${Cover} g=${g}/></div>
+    </div>
+    <div class="hero-nav">${list.map((x,k)=>html`<button key=${x.id} class=${k===i%list.length?'on':''} aria-label=${'Slide '+(k+1)} onClick=${()=>setI(k)}></button>`)}</div>
+  </section>`;
+}
+function Home({games,store,go,setGenre,setPlat}){
+  const featured=games.slice(0,5);
+  const recent=store.recent.map(id=>games.find(g=>g.id===id)).filter(Boolean).slice(0,10);
+  const anyDl=Object.keys(store.dl).length>0;
+  const popular=useMemo(()=>[...games].sort((a,b)=>(store.dl[b.id]||0)-(store.dl[a.id]||0)).slice(0,10),[games,store.dl]);
+  const count=gn=>games.filter(g=>g.cats.includes(gn)).length;
+  return html`<div>
+    <${Hero} list=${featured} go=${go}/>
+    <div class="sec"><h2>Platform</h2></div>
+    <div class="genres">${['PS4','PS5'].map(p=>html`<button key=${p} class="gtile" onClick=${()=>{setPlat(p);go('katalog')}}>${p}<span>${games.filter(g=>g.platform.includes(p)).length}</span></button>`)}</div>
+    <div class="sec"><h2>${anyDl?'Paling banyak diunduh':'Pilihan editor'}</h2><a href="#katalog">Lihat semua</a></div>
+    <div class="row">${popular.map(g=>html`<${Card} key=${g.id} g=${g} store=${store} go=${go}/>`)}</div>
+    <div class="sec"><h2>Jelajahi kategori</h2></div>
+    <div class="genres">${GENRES.map(gn=>html`<button key=${gn} class="gtile" onClick=${()=>{setGenre([gn]);go('katalog')}}>${GENRE_LABEL[gn]||gn}<span>${count(gn)}</span></button>`)}</div>
+    ${recent.length>0&&html`<div class="sec"><h2>Terakhir dilihat</h2></div><div class="row">${recent.map(g=>html`<${Card} key=${g.id} g=${g} store=${store} go=${go}/>`)}</div>`}
+  </div>`;
+}
+
+/* ---------- Katalog ---------- */
+function Catalog({games,store,go,q,setQ,genres,setGenre,plat,setPlat}){
+  const [size,setSize]=useState('all'),[sort,setSort]=useState('pop'),[region,setRegion]=useState('all');
+  const list=useMemo(()=>{
+    let r=games.filter(g=>{
+      if(q&&!(g.title+' '+g.desc+' '+g.dev).toLowerCase().includes(q.toLowerCase()))return false;
+      if(genres.length&&!genres.some(x=>g.cats.includes(x)))return false;
+      if(plat!=='all'&&!g.platform.includes(plat))return false;
+      if(region!=='all'&&!g.region.includes(region))return false;
+      if(size!=='all'){const s=g.sizeMB;if(s==null)return size==='unk';
+        if(size==='s')return s<20480;if(size==='m')return s>=20480&&s<51200;if(size==='l')return s>=51200;return false}
+      return true});
+    const cmp={pop:(a,b)=>(store.dl[b.id]||0)-(store.dl[a.id]||0)||a.title.localeCompare(b.title),
+      az:(a,b)=>a.title.localeCompare(b.title),za:(a,b)=>b.title.localeCompare(a.title),
+      sa:(a,b)=>(a.sizeMB??1e12)-(b.sizeMB??1e12),sd:(a,b)=>(b.sizeMB??-1)-(a.sizeMB??-1)}[sort];
+    return r.sort(cmp)},[games,q,genres,plat,size,sort,region,store.dl]);
+  const tg=gn=>setGenre(genres.includes(gn)?genres.filter(x=>x!==gn):[...genres,gn]);
+  const reset=()=>{setQ('');setGenre([]);setPlat('all');setSize('all');setRegion('all')};
+  return html`<div class="cat">
+    <aside class="filters" aria-label="Filter">
+      <div><h4>Platform</h4><div class="chips">${['all','PS4','PS5'].map(p=>html`<button key=${p} class=${'chip'+(plat===p?' on':'')} aria-pressed=${plat===p} onClick=${()=>setPlat(p)}>${p==='all'?'Semua':p}</button>`)}</div></div>
+      <div><h4>Genre</h4><div class="chips">${GENRES.map(gn=>html`<button key=${gn} class=${'chip'+(genres.includes(gn)?' on':'')} aria-pressed=${genres.includes(gn)} onClick=${()=>tg(gn)}>${GENRE_LABEL[gn]||gn}</button>`)}</div></div>
+      <div><h4>Ukuran file</h4><select id="f-size" value=${size} onChange=${e=>setSize(e.target.value)}>
+        <option value="all">Semua ukuran</option><option value="s">Di bawah 20 GB</option><option value="m">20 GB sampai 50 GB</option><option value="l">Di atas 50 GB</option><option value="unk">Tidak tertera</option></select></div>
+      <div><h4>Region</h4><select id="f-region" value=${region} onChange=${e=>setRegion(e.target.value)}>
+        <option value="all">Semua region</option><option>Global</option><option>Asia</option><option>Eropa</option><option>Amerika</option></select></div>
+      <button class="btn sm" onClick=${reset}>Reset filter</button>
+    </aside>
+    <section>
+      <div class="topline"><h2>${list.length} game ditemukan</h2>
+        <label style=${{display:'flex',gap:'8px',alignItems:'center'}}><span class="muted">Urutkan</span>
+          <select id="f-sort" style=${{width:'auto'}} value=${sort} onChange=${e=>setSort(e.target.value)}>
+            <option value="pop">Popularitas</option><option value="az">Abjad A–Z</option><option value="za">Abjad Z–A</option><option value="sa">Ukuran terkecil</option><option value="sd">Ukuran terbesar</option></select></label></div>
+      ${list.length?html`<div class="grid">${list.map(g=>html`<${Card} key=${g.id} g=${g} store=${store} go=${go}/>`)}</div>`
+        :html`<div class="empty"><p>Tidak ada game yang cocok dengan filter ini.</p><button class="btn" onClick=${reset}>Tampilkan semua</button>
+          <p class="muted" style=${{marginTop:'14px'}}>Katalog masih kecil. Admin dapat menambah judul legal lewat dashboard.</p></div>`}
+    </section></div>`;
+}
+
+/* ---------- Unduhan ---------- */
+function useDownloader(store){
+  const [tasks,setTasks]=useState([]);
+  const bufs=useRef({}),ctl=useRef({}),dlCap=useRef(null);
+  useEffect(()=>{cap('downloads').then(d=>{dlCap.current=d})},[]);
+  const upd=(id,p)=>setTasks(ts=>ts.map(t=>t.id===id?{...t,...p}:t));
+  const run=useCallback(async(t)=>{
+    const b=bufs.current[t.id]||(bufs.current[t.id]={chunks:[],loaded:0,total:0});
+    const ac=new AbortController();ctl.current[t.id]=ac;upd(t.id,{status:'running',msg:''});
+    try{
+      const res=await fetch(t.url,{headers:b.loaded?{Range:`bytes=${b.loaded}-`}:{},signal:ac.signal});
+      if(!res.ok&&res.status!==206)throw new Error('HTTP '+res.status);
+      if(b.loaded&&res.status===200){b.chunks=[];b.loaded=0}
+      const cr=res.headers.get('content-range');
+      b.total=res.status===206&&cr?Number(cr.split('/')[1])||0:b.loaded+(Number(res.headers.get('content-length'))||0);
+      b.resumable=res.headers.get('accept-ranges')==='bytes'||res.status===206;
+      const rd=res.body.getReader();
+      for(;;){const {done,value}=await rd.read();if(done)break;b.chunks.push(value);b.loaded+=value.length;upd(t.id,{loaded:b.loaded,total:b.total,resumable:b.resumable})}
+      const blob=new Blob(b.chunks);upd(t.id,{loaded:b.loaded,status:'saving'});
+      if(!dlCap.current)throw new Error('SAVE_UNAVAILABLE');
+      await dlCap.current.save({filename:t.filename,data:blob});
+      upd(t.id,{status:'done'});delete bufs.current[t.id];
+    }catch(e){
+      if(e&&e.name==='AbortError')return;
+      let msg='Unduhan gagal.';
+      if(e instanceof TypeError)msg='Server tidak mengizinkan unduhan langsung dari halaman ini (CORS). Gunakan “Buka di tab baru”.';
+      else if(e&&e.code==='declined')msg='Penyimpanan dibatalkan.';
+      else if(e&&e.code==='rejected_extension')msg='Format file ini tidak bisa disimpan dari halaman. Gunakan “Buka di tab baru”.';
+      else if(e&&e.message==='SAVE_UNAVAILABLE')msg='Penyimpanan file tidak tersedia di tampilan ini. Gunakan “Buka di tab baru”.';
+      else if(e&&e.message)msg=e.message;
+      upd(t.id,{status:'error',msg});
+    }
+  },[]);
+  const start=(g,f)=>{
+    const filename=(f.url.split('?')[0].split('/').pop()||g.id+'.zip');
+    const ext=(filename.split('.').pop()||'').toLowerCase();
+    if(!ALLOWED_EXT.includes(ext)){store.toast('Format .'+ext+' tidak bisa disimpan dari halaman. Dibuka di tab baru.');window.open(f.url,'_blank','noopener');store.record(g,f,'tab');return}
+    const t={id:g.id+'-'+Date.now(),gameId:g.id,title:g.title,label:f.label,url:f.url,filename,loaded:0,total:0,status:'running'};
+    setTasks(ts=>[t,...ts]);store.record(g,f,'terkelola');run(t);
+  };
+  const pause=id=>{ctl.current[id]?.abort();upd(id,{status:'paused'})};
+  const resume=id=>{const t=tasks.find(x=>x.id===id);if(t)run(t)};
+  const cancel=id=>{ctl.current[id]?.abort();delete bufs.current[id];setTasks(ts=>ts.filter(t=>t.id!==id))};
+  return {tasks,start,pause,resume,cancel};
+}
+function DownloadBox({g,store,dm}){
+  const mine=dm.tasks.filter(t=>t.gameId===g.id);
+  return html`<div class="panel"><h3 style=${{marginBottom:'6px'}}>Unduh</h3>
+    <p class="muted" style=${{margin:'0 0 8px',fontSize:'14px'}}>Sumber: ${g.source.url?html`<a href=${g.source.url} target="_blank" rel="noopener">${g.source.name}</a>`:g.source.name} · Lisensi: ${g.source.license}</p>
+    ${g.files.map((f,i)=>html`<div class="file" key=${i}>
+      <div><strong>${f.label}</strong><div style=${{display:'flex',gap:'6px',marginTop:'4px',flexWrap:'wrap'}}>
+        <span class="pill mute">${f.format||'—'}</span><span class="pill mute">${fmtSize(f.sizeMB??g.sizeMB)}</span>
+        <span class=${'pill '+(f.managed?'ok':'mute')}>${f.managed?'Unduhan terkelola, bisa jeda/lanjut':'Dibuka di tab baru'}</span></div></div>
+      <div style=${{display:'flex',gap:'8px',flexWrap:'wrap'}}>
+        ${f.managed&&html`<button class="btn pri" onClick=${()=>dm.start(g,f)}>${Icon.dl} Unduh</button>`}
+        <a class=${'btn'+(f.managed?'':' pri')} href=${f.url} target="_blank" rel="noopener" onClick=${()=>store.record(g,f,'tab')}>${f.managed?'Buka di tab baru':html`${Icon.dl} Unduh dari sumber`}</a>
+      </div></div>`)}
+    ${mine.map(t=>{const p=t.total?Math.min(100,t.loaded/t.total*100):(t.status==='done'?100:0);
+      return html`<div class="task" key=${t.id}>
+        <div style=${{display:'flex',justifyContent:'space-between',gap:'10px',flexWrap:'wrap'}}><strong class="mono" style=${{fontSize:'13px',overflowWrap:'anywhere'}}>${t.filename}</strong>
+          <span class="muted" style=${{fontSize:'13px'}}>${t.status==='running'?'Mengunduh':t.status==='paused'?'Dijeda':t.status==='saving'?'Menyimpan…':t.status==='done'?'Selesai':'Gagal'} · ${fmtBytes(t.loaded)}${t.total?' / '+fmtBytes(t.total):''}</span></div>
+        <div class="bar-wrap" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow=${Math.round(p)}><div class="bar-fill" style=${{width:p+'%'}}></div></div>
+        ${t.msg&&html`<div style=${{color:'var(--bad)',fontSize:'13px'}}>${t.msg}</div>`}
+        ${t.resumable===false&&html`<div class="muted" style=${{fontSize:'12px'}}>Server tidak mengumumkan dukungan resume.</div>`}
+        <div style=${{display:'flex',gap:'8px'}}>
+          ${t.status==='running'&&html`<button class="btn sm" onClick=${()=>dm.pause(t.id)}>Jeda</button>`}
+          ${(t.status==='paused'||t.status==='error')&&html`<button class="btn sm" onClick=${()=>dm.resume(t.id)}>Lanjutkan</button>`}
+          ${t.status!=='done'&&html`<button class="btn sm danger" onClick=${()=>dm.cancel(t.id)}>Batal</button>`}</div></div>`})}
+    <p class="muted" style=${{fontSize:'12.5px',margin:'12px 0 0'}}>Resume bergantung pada server (header Accept-Ranges). Unduhan yang dibuka di tab baru memakai download manager browser, yang punya progres dan resume sendiri. Setiap unduhan dicatat di riwayat Anda.</p>
+  </div>`;
+}
+
+/* ---------- Detail ---------- */
+function Guide({g}){
+  return html`<ol class="steps">
+    <li><div><strong>Cek ruang penyimpanan.</strong><div class="muted">Ukuran file ${fmtSize(g.sizeMB)}. Sisakan ruang tambahan untuk pemasangan dan pembaruan.</div></div></li>
+    <li><div><strong>Unduh berkas dari halaman ini.</strong><div class="muted">Unduhan terkelola bisa dijeda dan dilanjutkan. Bandingkan checksum dengan yang dicantumkan penerbit bila tersedia.</div></div></li>
+    <li><div><strong>Ikuti petunjuk dari penerbit.</strong><div class="muted">Cara pasang dan menjalankan tergantung rilis. Baca README atau halaman toko resmi untuk langkah yang benar.</div></div></li>
+    <li><div><strong>Periksa kompatibilitas.</strong><div class="muted">${g.platform==='PS4'?'Game PS4 bisa dimainkan di PS5 lewat kompatibilitas mundur.':'Pastikan konsol memakai versi sistem terbaru.'}</div></div></li></ol>`;
+}
+function Shots({g}){
+  const shots=g.shots||[],R0={s:1,x:0,y:0,a:false};
+  const [i,setI]=useState(-1),[t,setT]=useState(R0);
+  const ptrs=useRef(new Map()),gs=useRef({}),tapAt=useRef(0);
+  const close=()=>{setI(-1);setT(R0)};
+  const nav=d=>{const n=i+d;if(n<0||n>=shots.length){setT({...R0,a:true});return}setI(n);setT(R0)};
+  useEffect(()=>{if(i<0)return;
+    const k=e=>{if(e.key==='Escape')close();else if(e.key==='ArrowRight')nav(1);else if(e.key==='ArrowLeft')nav(-1)};
+    addEventListener('keydown',k);const o=document.body.style.overflow;document.body.style.overflow='hidden';
+    return()=>{removeEventListener('keydown',k);document.body.style.overflow=o}},[i]);
+  const dist=()=>{const a=[...ptrs.current.values()];return Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)};
+  const down=e=>{e.currentTarget.setPointerCapture(e.pointerId);ptrs.current.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    const G=gs.current;
+    if(ptrs.current.size===2){G.pinch={d0:dist(),s0:t.s};G.moved=99}
+    else{G.sx=e.clientX;G.sy=e.clientY;G.ox=t.x;G.oy=t.y;G.moved=0;G.pinch=null}};
+  const move=e=>{if(!ptrs.current.has(e.pointerId))return;ptrs.current.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    const G=gs.current;
+    if(ptrs.current.size===2&&G.pinch){const s=Math.min(4,Math.max(1,G.pinch.s0*dist()/G.pinch.d0));setT(x=>({...x,s,a:false}));return}
+    if(ptrs.current.size!==1||G.pinch)return;
+    const dx=e.clientX-G.sx,dy=e.clientY-G.sy;G.moved=Math.max(G.moved,Math.abs(dx)+Math.abs(dy));
+    setT(t.s>1?{s:t.s,x:G.ox+dx,y:G.oy+dy,a:false}:{s:1,x:dx,y:dy,a:false})};
+  const up=e=>{if(!ptrs.current.has(e.pointerId))return;ptrs.current.delete(e.pointerId);
+    const G=gs.current;
+    if(G.pinch){if(ptrs.current.size===0){G.pinch=null;if(t.s<1.05)setT({...R0,a:true})}return}
+    if(ptrs.current.size>0)return;
+    if(G.moved<8){
+      const now=Date.now();
+      if(now-tapAt.current<320){tapAt.current=0;setT(t.s>1?{...R0,a:true}:{s:2.4,x:0,y:0,a:true});return}
+      tapAt.current=now;
+      if(e.target.tagName!=='IMG'&&t.s===1)close();
+      return}
+    if(t.s>1)return;
+    const ax=Math.abs(t.x),ay=Math.abs(t.y);
+    if(t.y>110&&ay>ax)close();
+    else if(ax>60&&ax>ay)nav(t.x<0?1:-1);
+    else setT({...R0,a:true})};
+  const op=t.s===1?1-Math.min(Math.abs(t.y)/320,.6):1;
+  return html`<div>
+    <div class="sec"><h2>Tangkapan layar</h2><small>Ketuk untuk memperbesar.</small></div>
+    <div class="shots">${shots.map((u,k)=>html`<figure key=${k} role="button" tabindex="0" aria-label=${'Perbesar tangkapan layar '+(k+1)} onClick=${()=>{setI(k);setT(R0)}} onKeyDown=${e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setI(k);setT(R0)}}}><img src=${u} alt=${'Tangkapan layar '+g.title+' '+(k+1)} loading="lazy"/><figcaption>Tangkapan layar ${k+1}</figcaption></figure>`)}</div>
+    ${i>=0&&shots[i]&&html`<div class="lb" role="dialog" aria-modal="true" aria-label="Penampil tangkapan layar">
+      <div class="bg" style=${{opacity:op*.96}}></div>
+      <div class="stage" onPointerDown=${down} onPointerMove=${move} onPointerUp=${up} onPointerCancel=${up}>
+        <img src=${shots[i]} alt=${'Tangkapan layar '+g.title+' '+(i+1)} draggable="false" style=${{transform:`translate(${t.x}px,${t.y}px) scale(${t.s})`,transition:t.a?'transform .22s ease':'none',opacity:op}}/>
+      </div>
+      <div class="top"><span class="pill mute">${i+1} / ${shots.length}</span><button class="btn sm" type="button" aria-label="Tutup" onClick=${close}>Tutup ✕</button></div>
+      ${i>0&&html`<button class="btn nv l" type="button" aria-label="Sebelumnya" onClick=${()=>nav(-1)}>‹</button>`}
+      ${i<shots.length-1&&html`<button class="btn nv r" type="button" aria-label="Berikutnya" onClick=${()=>nav(1)}>›</button>`}
+      <div class="hint">Geser kiri/kanan untuk ganti · ketuk 2× atau cubit untuk zoom · geser ke bawah untuk tutup</div>
+    </div>`}
+  </div>`;
+}
+function Intro(){
+  const [st,setSt]=useState('in');
+  useEffect(()=>{const a=setTimeout(()=>setSt('out'),3000),b=setTimeout(()=>setSt('gone'),3650);return()=>{clearTimeout(a);clearTimeout(b)}},[]);
+  if(st==='gone')return null;
+  const skip=()=>{setSt('out');setTimeout(()=>setSt('gone'),600)};
+  return html`<div class=${'intro'+(st==='out'?' out':'')} role="presentation" onClick=${skip}>
+    <div class="i-logo">PS</div>
+    <div class="i-title">GAME WEB</div>
+    <div class="i-line"></div>
+    <div class="i-by">Made by <b>Arfa</b></div>
+    <span class="i-skip">Ketuk untuk melewati</span>
+  </div>`;
+}
+function Detail({g,games,store,dm,go}){
+  const similar=useMemo(()=>games.filter(x=>x.id!==g.id).map(x=>({x,s:x.cats.filter(c=>g.cats.includes(c)).length+(x.kind===g.kind?.5:0)})).filter(o=>o.s>0).sort((a,b)=>b.s-a.s).slice(0,5).map(o=>o.x),[g,games]);
+  const on=!!store.bm[g.id];
+  useEffect(()=>{store.view(g.id)},[g.id]);
+  return html`<div>
+    <a href="#katalog" class="muted">← Kembali ke katalog</a>
+    <div class="detail" style=${{marginTop:'14px'}}>
+      <div class="big"><${Cover} g=${g}/></div>
+      <div style=${{minWidth:0}}>
+        <div style=${{display:'flex',gap:'6px',flexWrap:'wrap'}}>${g.cats.map(c=>html`<span class="pill" key=${c}>${GENRE_LABEL[c]||c}</span>`)}${g.guess&&html`<span class="pill warn">Genre perkiraan</span>`}</div>
+        <h1>${g.title}</h1>
+        <p style=${{fontSize:'17px',color:'#c3d0ee',margin:'0 0 14px'}}>${g.desc}</p>
+        <div style=${{display:'flex',gap:'10px',flexWrap:'wrap'}}>
+          <a class="btn pri" href="#unduh" onClick=${e=>{e.preventDefault();document.getElementById('unduh')?.scrollIntoView({behavior:'smooth'})}}>${Icon.dl} Download</a>
+          <button class="btn" aria-pressed=${on} onClick=${()=>store.toggleBm(g.id)}>${Icon.star(on)} ${on?'Tersimpan':'Bookmark'}</button>
+          ${g.trailer?html`<a class="btn" href=${g.trailer} target="_blank" rel="noopener">Tonton trailer</a>`:html`<span class="pill mute" style=${{alignSelf:'center'}}>Trailer belum tersedia</span>`}
+        </div>
+        <dl class="specs">
+          <div><dt>Pengembang</dt><dd>${g.dev||'—'}</dd></div>
+          <div><dt>Ukuran file</dt><dd class="mono">${fmtSize(g.sizeMB)}</dd></div>
+          <div><dt>Format</dt><dd class="mono">${(g.formats||[]).join(' · ')||'—'}</dd></div>
+          <div><dt>Region</dt><dd>${(g.region||[]).join(', ')}</dd></div>
+          <div><dt>Bahasa</dt><dd>${(g.lang||[]).join(', ')}</dd></div>
+          <div><dt>Lisensi</dt><dd>${g.source.license}</dd></div>
+          <div><dt>Platform</dt><dd>${g.platform}</dd></div>
+          <div><dt>Kompatibilitas</dt><dd>${g.compat?.status||'—'}</dd></div>
+          <div><dt>Catatan</dt><dd>${g.compat?.note||'—'}</dd></div>
+        </dl>
+        <h3 style=${{margin:'22px 0 8px'}}>Tentang</h3><p style=${{maxWidth:'70ch'}}>${g.long||g.desc}</p>
+      </div>
+    </div>
+    ${g.shots&&g.shots.length?html`<${Shots} g=${g}/>`
+    :html`<div class="sec"><h2>Tangkapan layar</h2><small>Ilustrasi buatan situs. Screenshot asli diunggah oleh admin bila tersedia.</small></div>
+    <div class="shots">${[0,1,2].map(i=>html`<figure key=${i}><${Cover} g=${g} shot=${true} seed=${i}/><figcaption>Ilustrasi ${i+1}</figcaption></figure>`)}</div>`}
+    <div class="sec" id="unduh"><h2>Unduhan</h2></div>
+    <${DownloadBox} g=${g} store=${store} dm=${dm}/>
+    <div class="sec"><h2>Panduan memasang</h2></div>
+    <div class="panel"><${Guide} g=${g}/></div>
+    ${similar.length>0&&html`<div class="sec"><h2>Game serupa</h2></div><div class="row">${similar.map(x=>html`<${Card} key=${x.id} g=${x} store=${store} go=${go}/>`)}</div>`}
+  </div>`;
+}
+
+/* ---------- Perpustakaan & akun ---------- */
+function Library({games,store,go}){
+  const [tab,setTab]=useState('bm');
+  const bms=games.filter(g=>store.bm[g.id]);
+  const rec=store.recent.map(id=>games.find(g=>g.id===id)).filter(Boolean);
+  return html`<div><h1 style=${{marginBottom:'14px'}}>Perpustakaan</h1>
+    <div class="tabs" role="tablist">${[['bm','Bookmark ('+bms.length+')'],['rec','Terakhir dilihat'],['hist','Riwayat unduhan ('+store.hist.length+')']].map(([k,l])=>html`<button key=${k} role="tab" class=${tab===k?'on':''} aria-selected=${tab===k} onClick=${()=>setTab(k)}>${l}</button>`)}</div>
+    ${tab==='bm'&&(bms.length?html`<div class="grid">${bms.map(g=>html`<${Card} key=${g.id} g=${g} store=${store} go=${go}/>`)}</div>`:html`<div class="empty">Belum ada bookmark. Tekan ikon penanda pada kartu game.</div>`)}
+    ${tab==='rec'&&(rec.length?html`<div class="grid">${rec.map(g=>html`<${Card} key=${g.id} g=${g} store=${store} go=${go}/>`)}</div>`:html`<div class="empty">Belum ada game yang dilihat.</div>`)}
+    ${tab==='hist'&&(store.hist.length?html`<div class="tw"><table><thead><tr><th>Waktu</th><th>Game</th><th>Berkas</th><th>Cara</th></tr></thead><tbody>
+      ${[...store.hist].sort((a,b)=>b.at-a.at).map((h,i)=>html`<tr key=${i}><td class="mono">${fmtDate(h.at)}</td><td><a href=${'#g-'+h.gid}>${h.title}</a></td><td>${h.label}</td><td><span class="pill mute">${h.mode==='terkelola'?'Terkelola':'Tab baru'}</span></td></tr>`)}</tbody></table></div>`:html`<div class="empty">Riwayat unduhan masih kosong.</div>`)}
+  </div>`;
+}
+function Account({store}){
+  const [n,setN]=useState(''),[pw,setPw]=useState(''),[err,setErr]=useState(''),[busy,setBusy]=useState(false);
+  const submit=async e=>{e.preventDefault();setErr('');setBusy(true);const ok=await store.login(n,pw);setBusy(false);
+    if(ok){setPw('');store.toast('Masuk sebagai admin.');location.hash='admin'}else setErr('Nama atau kata sandi salah.')};
+  return html`<div style=${{maxWidth:'640px'}}><h1 style=${{marginBottom:'14px'}}>Akun</h1>
+    <div class="panel">
+      ${store.isAdmin?html`<div><strong style=${{fontSize:'18px'}}>Admin</strong> <span class="pill ok">Masuk</span>
+        <p class="muted">Anda masuk sebagai admin. Dashboard admin ada di menu atas.</p>
+        <div style=${{display:'flex',gap:'8px',flexWrap:'wrap'}}><a class="btn pri" href="#admin">Buka dashboard</a><button class="btn" type="button" onClick=${()=>{store.logout();store.toast('Anda keluar.')}}>Keluar</button></div></div>`
+      :html`<div><strong style=${{fontSize:'18px'}}>Mode tamu</strong>
+        <p class="muted">Semua pengunjung memakai akun tamu. Bookmark dan riwayat unduhan disimpan di browser ini saja. Admin dapat masuk di bawah ini.</p>
+        <form class="form" onSubmit=${submit} style=${{marginTop:'10px'}}>
+          <label>Nama<input id="l-name" type="text" autocomplete="off" value=${n} onInput=${e=>setN(e.target.value)}/></label>
+          <label>Kata sandi<input id="l-pass" type="password" autocomplete="off" value=${pw} onInput=${e=>setPw(e.target.value)}/></label>
+          ${err&&html`<div class="full" style=${{color:'var(--bad)'}}>${err}</div>`}
+          <div class="full"><button class="btn pri" type="submit" disabled=${busy}>Masuk admin</button></div>
+        </form></div>`}
+      <p class="muted" style=${{fontSize:'13px',margin:'12px 0 0'}}>${store.db?'Basis data bersama aktif.':'Mode mandiri: katalog dan perubahan admin disimpan di browser ini saja.'}</p>
+    </div></div>`;
+}
+
+/* ---------- Admin ---------- */
+const emptyForm={title:'',platform:'PS5',genre:'Action',cats:[],desc:'',long:'',sizeMB:'',region:'Global',lang:'Indonesia, Inggris',formats:'PKG',status:'Ya',note:'',dev:'',srcName:'',srcUrl:'',license:'',trailer:'',files:[blankFile()],kind:'game',cover:'',shots:[]};
+function Admin({games,store,all}){
+  const [f,setF]=useState(emptyForm),[edit,setEdit]=useState(null),[err,setErr]=useState('');
+  const set=(k,v)=>setF(x=>({...x,[k]:v}));
+  const pickCover=async e=>{const file=e.target.files&&e.target.files[0];e.target.value='';if(!file)return;setErr('');
+    try{set('cover',await resizeCover(file))}catch(x){setErr(x.message||'Gagal membaca gambar.')}};
+  const pickShots=async e=>{const list=[...(e.target.files||[])];e.target.value='';if(!list.length)return;setErr('');
+    const room=MAX_SHOTS-f.shots.length;if(room<=0)return setErr('Maksimal '+MAX_SHOTS+' tangkapan layar.');
+    try{const out=[];for(const fl of list.slice(0,room))out.push(await resizeImg(fl,480,270,.7));
+      setF(x=>({...x,shots:[...x.shots,...out].slice(0,MAX_SHOTS)}));
+      if(list.length>room)setErr('Hanya '+room+' gambar pertama yang dipakai (maksimal '+MAX_SHOTS+').')}catch(x){setErr(x.message||'Gagal membaca gambar.')}};
+  const buildJson=()=>JSON.stringify(Object.values(store.dbGames).map(({builtin,order,...g})=>g),null,2);
+  const exportJson=()=>{const b=new Blob([buildJson()],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='games.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);store.toast('games.json diunduh. Upload ke repo GitHub.')};
+  const copyJson=async()=>{try{await navigator.clipboard.writeText(buildJson());store.toast('JSON disalin.')}catch(e){store.toast('Gagal menyalin. Pakai tombol Ekspor.')}};
+  const resetLocal=()=>{if(window.confirm('Hapus semua perubahan di browser ini? Katalog akan mengikuti games.json dari GitHub.'))store.resetLocal()};
+  const setFile=(i,k,v)=>setF(x=>({...x,files:x.files.map((r,j)=>j===i?{...r,[k]:v}:r)}));
+  const totalDl=Object.values(store.dl).reduce((a,b)=>a+b,0);
+  if(!store.isAdmin)return html`<div class="empty"><p>Dashboard admin hanya untuk admin.</p><a class="btn pri" href="#akun">Masuk admin</a></div>`;
+  const load=g=>{setEdit(g.id);setF({title:g.title,platform:g.platform||'PS5',genre:g.genre,cats:g.cats.filter(c=>c!==g.genre),desc:g.desc,long:g.long||'',sizeMB:sizeText(g.sizeMB),region:(g.region||[]).join(', '),lang:(g.lang||[]).join(', '),formats:(g.formats||[]).join(', '),status:g.compat?.status||'Ya',note:g.compat?.note||'',dev:g.dev||'',srcName:g.source.name,srcUrl:g.source.url,license:g.source.license,trailer:g.trailer||'',kind:g.kind||'game',cover:g.cover||'',shots:g.shots||[],
+    files:(g.files&&g.files.length?g.files:[{}]).map(x=>({label:x.label||'',format:x.format||'',url:x.url||'',managed:!!x.managed,size:sizeText(x.sizeMB)}))});window.scrollTo({top:0,behavior:'smooth'})};
+  const submit=async e=>{e.preventDefault();setErr('');
+    const mainSize=parseSize(f.sizeMB);if(mainSize===undefined)return setErr('Ukuran game tidak valid. Contoh: 12.5 atau 800 MB (tanpa satuan dianggap GB).');
+    let bad='';const files=f.files.filter(x=>x.label.trim()||x.url.trim()).map(x=>{const sz=parseSize(x.size);if(sz===undefined)bad=x.label||x.url;
+      const o={label:x.label.trim(),format:x.format.trim(),url:x.url.trim(),managed:!!x.managed};if(sz!=null)o.sizeMB=sz;return o});
+    if(bad)return setErr('Ukuran berkas "'+bad+'" tidak valid. Contoh: 12.5 atau 800 MB (tanpa satuan dianggap GB).');
+    if(!f.title.trim()||!f.desc.trim())return setErr('Judul dan deskripsi wajib diisi.');
+    if(f.srcUrl&&!/^https:\/\//.test(f.srcUrl))return setErr('URL sumber harus diawali https://');
+    if(!files.length||files.some(x=>!/^(https:\/\/|uji\/)/.test(x.url||'')))return setErr('Isi minimal satu berkas unduhan dengan URL yang diawali https://');
+    if(!f.license.trim())return setErr('Isi lisensi atau izin distribusi. Hanya konten legal yang boleh dipublikasikan.');
+    const id=edit||slug(f.title)||('game-'+Date.now());
+    if(!edit&&all.some(x=>x.id===id))return setErr('Judul ini sudah ada.');
+    const split=s=>s.split(',').map(x=>x.trim()).filter(Boolean);
+    const g={id,title:f.title.trim(),kind:f.kind,platform:f.platform,dev:f.dev,genre:f.genre,cats:[...new Set([f.genre,...f.cats])],desc:f.desc.trim(),long:f.long.trim()||f.desc.trim(),
+      sizeMB:mainSize,region:split(f.region),lang:split(f.lang),formats:split(f.formats),compat:{status:f.status,note:f.note},
+      source:{name:f.srcName||f.srcUrl,url:f.srcUrl,license:f.license},files,trailer:f.trailer||null,cover:f.cover||null,shots:f.shots,hidden:false,addedAt:Date.now()};
+    if(JSON.stringify(g).length>235000)return setErr('Data terlalu besar. Kurangi jumlah tangkapan layar atau hapus cover.');
+    const ok=await store.saveGame(g);if(ok){setF(emptyForm);setEdit(null);store.toast('Game disimpan.')}};
+  return html`<div><h1 style=${{marginBottom:'14px'}}>Dashboard admin</h1>
+    <div class="stats"><div class="stat"><b>${all.length}</b><span>Judul di katalog</span></div><div class="stat"><b>${totalDl}</b><span>Unduhan tercatat (akun masuk)</span></div>
+      <div class="stat"><b>${all.filter(g=>g.hidden).length}</b><span>Disembunyikan</span></div></div>
+    ${!store.db&&html`<div class="notice">Perubahan tersimpan di browser ini. Agar pengunjung lain ikut melihat, tekan Ekspor games.json di bagian Publikasi ke GitHub, lalu ganti file games.json di repo.</div>`}
+    <div class="sec"><h2>${edit?'Edit game':'Tambah game'}</h2>${edit&&html`<button class="btn sm" onClick=${()=>{setEdit(null);setF(emptyForm)}}>Batal edit</button>`}</div>
+    <form class="panel form" onSubmit=${submit}>
+      <label>Judul<input id="a-title" type="text" value=${f.title} onInput=${e=>set('title',e.target.value)}/></label>
+      <label>Platform<select id="a-platform" value=${f.platform} onChange=${e=>set('platform',e.target.value)}><option>PS4</option><option>PS5</option><option>PS4/PS5</option></select></label>
+      <label>Genre utama<select id="a-genre" value=${f.genre} onChange=${e=>set('genre',e.target.value)}>${GENRES.map(x=>html`<option key=${x} value=${x}>${GENRE_LABEL[x]||x}</option>`)}</select></label>
+      <label>Pengembang<input id="a-dev" type="text" value=${f.dev} onInput=${e=>set('dev',e.target.value)}/></label>
+      <div class="full"><div class="muted" style=${{fontSize:'13px',marginBottom:'6px'}}>Kategori tambahan</div><div class="chips">${GENRES.filter(x=>x!==f.genre).map(x=>html`<button type="button" key=${x} class=${'chip'+(f.cats.includes(x)?' on':'')} onClick=${()=>set('cats',f.cats.includes(x)?f.cats.filter(c=>c!==x):[...f.cats,x])}>${GENRE_LABEL[x]||x}</button>`)}</div></div>
+      <label class="full">Deskripsi singkat<textarea id="a-desc" rows="2" value=${f.desc} onInput=${e=>set('desc',e.target.value)}></textarea></label>
+      <label class="full">Deskripsi lengkap<textarea id="a-long" rows="3" value=${f.long} onInput=${e=>set('long',e.target.value)}></textarea></label>
+      <label>Ukuran (GB, kosong bila tidak diketahui)<input id="a-size" type="text" inputmode="text" autocomplete="off" placeholder="contoh: 12.5 atau 800 MB" value=${f.sizeMB} onInput=${e=>set('sizeMB',e.target.value)}/></label>
+      <label>Region (pisahkan koma)<input id="a-region" type="text" value=${f.region} onInput=${e=>set('region',e.target.value)}/></label>
+      <label>Bahasa<input id="a-lang" type="text" value=${f.lang} onInput=${e=>set('lang',e.target.value)}/></label>
+      <label>Format (PKG, ZIP…)<input id="a-formats" type="text" value=${f.formats} onInput=${e=>set('formats',e.target.value)}/></label>
+      <label>Kompatibilitas PS5<select id="a-status" value=${f.status} onChange=${e=>set('status',e.target.value)}>${['Ya','Ya (via kompatibilitas mundur)','Tidak','Belum diuji'].map(x=>html`<option key=${x}>${x}</option>`)}</select></label>
+      <label>Catatan<input id="a-note" type="text" value=${f.note} onInput=${e=>set('note',e.target.value)}/></label>
+      <label>Nama sumber<input id="a-srcname" type="text" value=${f.srcName} onInput=${e=>set('srcName',e.target.value)}/></label>
+      <label>URL sumber (https)<input id="a-srcurl" type="url" value=${f.srcUrl} onInput=${e=>set('srcUrl',e.target.value)}/></label>
+      <label>Lisensi / izin distribusi<input id="a-license" type="text" value=${f.license} onInput=${e=>set('license',e.target.value)}/></label>
+      <label>Trailer (https, opsional)<input id="a-trailer" type="url" value=${f.trailer} onInput=${e=>set('trailer',e.target.value)}/></label>
+      <div class="full"><div class="muted" style=${{fontSize:'13px',marginBottom:'6px'}}>Cover game</div>
+        <div style=${{display:'flex',gap:'14px',alignItems:'flex-end',flexWrap:'wrap'}}>
+          <div class="cov" style=${{width:'110px',flex:'none'}}><${Cover} g=${{id:edit||slug(f.title)||'baru',title:f.title||'Judul game',platform:f.platform,cover:f.cover}}/></div>
+          <div style=${{display:'grid',gap:'8px'}}>
+            <input id="a-cover" type="file" accept="image/png,image/jpeg,image/webp" style=${{display:'none'}} onChange=${pickCover}/>
+            <button type="button" class="btn sm" onClick=${()=>document.getElementById('a-cover').click()}>${f.cover?'Ganti cover':'Unggah cover'}</button>
+            ${f.cover&&html`<button type="button" class="btn sm danger" onClick=${()=>set('cover','')}>Hapus cover (pakai bawaan)</button>`}
+            <small class="muted">Gambar dipotong rasio 5:7 dan dikecilkan otomatis. Tekan Simpan game agar tersimpan.</small>
+          </div></div></div>
+      <div class="full"><div class="muted" style=${{fontSize:'13px',marginBottom:'6px'}}>Tangkapan layar (${f.shots.length}/${MAX_SHOTS})</div>
+        <div class="thumbs">${f.shots.map((u,i)=>html`<figure key=${i}><img src=${u} alt=${'Tangkapan layar '+(i+1)}/><button type="button" class="btn sm danger" aria-label=${'Hapus tangkapan layar '+(i+1)} onClick=${()=>setF(x=>({...x,shots:x.shots.filter((_,j)=>j!==i)}))}>×</button></figure>`)}</div>
+        <input id="a-shots" type="file" multiple accept="image/png,image/jpeg,image/webp" style=${{display:'none'}} onChange=${pickShots}/>
+        <div style=${{marginTop:'8px',display:'flex',gap:'10px',alignItems:'center',flexWrap:'wrap'}}><button type="button" class="btn sm" disabled=${f.shots.length>=MAX_SHOTS} onClick=${()=>document.getElementById('a-shots').click()}>Unggah tangkapan layar</button>
+        <small class="muted">Bisa pilih beberapa gambar sekaligus. Otomatis dikecilkan (16:9). Tekan Simpan game agar tersimpan.</small></div></div>
+      <div class="full"><div class="muted" style=${{fontSize:'13px',marginBottom:'6px'}}>Berkas unduhan (${f.files.length})</div>
+        <div style=${{display:'grid',gap:'10px'}}>${f.files.map((x,i)=>html`<div class="panel" key=${i} style=${{padding:'12px',display:'grid',gap:'10px'}}>
+          <div class="form">
+            <label>Label<input type="text" id=${'f'+i+'-label'} value=${x.label} onInput=${e=>setFile(i,'label',e.target.value)}/></label>
+            <label>Format (PKG, ZIP…)<input type="text" id=${'f'+i+'-format'} value=${x.format} onInput=${e=>setFile(i,'format',e.target.value)}/></label>
+            <label>URL (https)<input type="text" id=${'f'+i+'-url'} value=${x.url} onInput=${e=>setFile(i,'url',e.target.value)}/></label>
+            <label>Ukuran berkas (GB)<input type="text" inputmode="text" autocomplete="off" id=${'f'+i+'-size'} placeholder="contoh: 12.5 atau 800 MB" value=${x.size} onInput=${e=>setFile(i,'size',e.target.value)}/></label>
+          </div>
+          <div style=${{display:'flex',justifyContent:'space-between',alignItems:'center',gap:'10px',flexWrap:'wrap'}}>
+            <label style=${{display:'flex',alignItems:'center',gap:'8px'}}><input type="checkbox" checked=${x.managed} onChange=${e=>setFile(i,'managed',e.target.checked)}/> Unduh terkelola (dengan progres)</label>
+            ${f.files.length>1&&html`<button type="button" class="btn sm danger" onClick=${()=>setF(y=>({...y,files:y.files.filter((_,j)=>j!==i)}))}>Hapus berkas</button>`}
+          </div></div>`)}</div>
+        <button type="button" class="btn sm" style=${{marginTop:'10px'}} onClick=${()=>setF(y=>({...y,files:[...y.files,blankFile()]}))}>+ Tambah berkas</button></div>
+      ${err&&html`<div class="full" style=${{color:'var(--bad)'}}>${err}</div>`}
+      <div class="full"><button class="btn pri" type="submit">Simpan game</button></div>
+    </form>
+    <div class="sec"><h2>Publikasi ke GitHub</h2></div>
+    <div class="panel"><p class="muted" style=${{marginTop:0}}>Game yang kamu tambah di sini hanya tersimpan di browser ini. Agar semua pengunjung melihatnya: tekan <b>Ekspor games.json</b>, lalu ganti file <b>games.json</b> di repo GitHub dengan hasilnya (tunggu beberapa menit sampai GitHub Pages memperbarui). Sesudah itu, tekan <b>Hapus perubahan lokal</b> agar browser ini mengikuti file di GitHub.</p>
+      <div style=${{display:'flex',gap:'8px',flexWrap:'wrap'}}><button class="btn pri" type="button" onClick=${exportJson}>Ekspor games.json</button><button class="btn" type="button" onClick=${copyJson}>Salin JSON</button><button class="btn danger" type="button" onClick=${resetLocal}>Hapus perubahan lokal</button></div></div>
+    <div class="sec"><h2>Manajemen katalog</h2></div>
+    <div class="tw"><table><thead><tr><th>Judul</th><th>Genre</th><th>Unduhan</th><th>Status</th><th></th></tr></thead><tbody>
+      ${[...all].sort((a,b)=>(store.dl[b.id]||0)-(store.dl[a.id]||0)).map(g=>html`<tr key=${g.id}><td><a href=${'#g-'+g.id}>${g.title}</a></td><td>${GENRE_LABEL[g.genre]||g.genre}</td><td class="mono">${store.dl[g.id]||0}</td>
+        <td>${g.hidden?html`<span class="pill warn">Disembunyikan</span>`:html`<span class="pill ok">Tayang</span>`}</td>
+        <td style=${{whiteSpace:'nowrap'}}><button class="btn sm" onClick=${()=>load(g)}>Edit</button> <button class="btn sm" onClick=${()=>store.setHidden(g,!g.hidden)}>${g.hidden?'Tayangkan':'Sembunyikan'}</button>
+          ${!g.builtin&&html` <button class="btn sm danger" onClick=${()=>store.removeGame(g.id)}>Hapus</button>`}</td></tr>`)}</tbody></table></div>
+  </div>`;
+}
+
+/* ---------- Store: katalog bersama, akun, bookmark, riwayat ---------- */
+function useStore(){
+  const [db,setDb]=useState(null),[uid,setUid]=useState(null),[me,setMe]=useState(null),[isAdmin,setAdmin]=useState(()=>lsGet('adm','')===ADMIN_HASH);
+  const [local,setLocal]=useState(()=>lsGet('games',{})),[remote,setRemote]=useState({}),[dl,setDl]=useState({}),[bm,setBm]=useState(()=>lsGet('bm',{})),[hist,setHist]=useState(()=>lsGet('hist',[]));
+  const [recent,setRecent]=useState(()=>lsGet('recent',[])),[msg,setMsg]=useState('');
+  const dbGames=useMemo(()=>{const m={...remote,...local};Object.keys(m).forEach(k=>{if(!m[k]||m[k].deleted)delete m[k]});return m},[remote,local]);
+  const toast=m=>{setMsg(m);clearTimeout(toast.t);toast.t=setTimeout(()=>setMsg(''),3200)};
+  useEffect(()=>{(async()=>{
+    const u=await cap('user');
+    if(u){const [id,m]=await Promise.all([u.id(),u.me()]);setUid(id);setMe(m)}
+    setDb(await cap('db'));
+  })()},[]);
+  const base=useMemo(()=>db&&uid?db.doc('data/users/'+uid+'/profile'):null,[db,uid]);
+  useEffect(()=>{if(!db)return;
+    const a=db.collection('games').onSnapshot(s=>{const o={};s.docs.forEach(d=>{o[d.id]=d.data()});setRemote(o)},()=>{});
+    const b=db.collection('dl').onSnapshot(s=>{const o={};s.docs.forEach(d=>{const v=d.data();o[v.g]=(o[v.g]||0)+(v.n||0)});setDl(o)},()=>{});
+    return()=>{a();b()}},[db]);
+  useEffect(()=>{if(!base)return;
+    const a=base.collection('bookmarks').onSnapshot(s=>{const o={};s.docs.forEach(d=>{o[d.id]=1});setBm(o)},()=>{});
+    const b=base.collection('history').onSnapshot(s=>setHist(s.docs.map(d=>d.data())),()=>{});
+    return()=>{a();b()}},[base]);
+  const login=async(n,pw)=>{const h=await sha256(n.trim().toLowerCase()+':'+pw);if(h&&h===ADMIN_HASH){setAdmin(true);lsSet('adm',h);return true}return false};
+  const logout=()=>{setAdmin(false);lsSet('adm','')};
+  useEffect(()=>{if(db)return;
+    fetch('games.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!Array.isArray(j))return;const o={};
+      j.forEach(x=>{if(x&&x.id&&x.title&&x.source&&Array.isArray(x.files)&&Array.isArray(x.cats))o[x.id]=x});setRemote(o)}).catch(()=>{})},[db]);
+  useEffect(()=>{if(db)return;const o={};hist.forEach(h=>{o[h.gid]=(o[h.gid]||0)+1});setDl(o)},[hist,db]);
+  const toggleBm=async id=>{
+    const on=!!bm[id];
+    if(base){try{const r=base.collection('bookmarks').doc(id);on?await r.delete():await r.set({at:Date.now()});return}catch(e){toast('Gagal menyimpan ke akun. Disimpan di browser ini.')}}
+    const n={...bm};on?delete n[id]:n[id]=1;setBm(n);lsSet('bm',n)};
+  const view=id=>{setRecent(r=>{const n=[id,...r.filter(x=>x!==id)].slice(0,12);lsSet('recent',n);return n})};
+  const record=async(g,f,mode)=>{
+    const e={gid:g.id,title:g.title,label:f.label,mode,at:Date.now()};
+    if(base){try{await base.collection('history').add(e);
+        const mine=hist.filter(h=>h.gid===g.id).length+1;await db.doc('dl/'+g.id+'.'+uid).set({g:g.id,n:mine});return}catch(x){}}
+    setHist(h=>{const n=[...h,e];lsSet('hist',n);return n})};
+  const saveGame=async g=>{if(!db){setLocal(o=>{const n={...o,[g.id]:g};lsSet('games',n);return n});return true}
+    try{await db.doc('games/'+g.id).set(g);return true}catch(e){toast('Tidak punya izin menulis katalog.');return false}};
+  const resetLocal=()=>{setLocal({});lsSet('games',{})};
+  const setHidden=async(g,h)=>{await saveGame({...g,hidden:h})};
+  const removeGame=async id=>{if(!db){setLocal(o=>{const n={...o};if(remote[id])n[id]={id,deleted:true};else delete n[id];lsSet('games',n);return n});toast('Dihapus.');return}if(db)try{await db.doc('games/'+id).delete();toast('Dihapus.')}catch(e){toast('Gagal menghapus.')}};
+  return {login,logout,db,uid,me,isAdmin,dbGames,dl,bm,hist,recent,toast,msg,toggleBm,view,record,saveGame,setHidden,removeGame,resetLocal,hidden:{}};
+}
+
+/* ---------- App ---------- */
+function App(){
+  const store=useStore(),dm=useDownloader(store);
+  const [route,setRoute]=useState(location.hash.slice(1)),[q,setQ]=useState(''),[genres,setGenre]=useState([]),[plat,setPlat]=useState('all');
+  useEffect(()=>{const f=()=>{setRoute(location.hash.slice(1));window.scrollTo(0,0)};addEventListener('hashchange',f);return()=>removeEventListener('hashchange',f)},[]);
+  const go=r=>{location.hash=r};
+  const all=useMemo(()=>{
+    const seedIds=new Set(SEED.map(s=>s.id));
+    const m=SEED.map((s,i)=>({...s,...(store.dbGames[s.id]||{}),builtin:true,order:i}));
+    Object.values(store.dbGames).filter(d=>!seedIds.has(d.id)).forEach(d=>m.push({...d,order:1000-(d.addedAt||0)/1e12}));
+    return m},[store.dbGames]);
+  const games=useMemo(()=>all.filter(g=>!g.hidden),[all]);
+  store.hidden={};
+  const gid=route.startsWith('g-')?route.slice(2):null;
+  const cur=gid?(store.isAdmin?all:games).find(g=>g.id===gid):null;
+  const tab=gid?'katalog':(route||'beranda');
+  const onSearch=v=>{setQ(v);if(route!=='katalog')go('katalog')};
+  const nav=[['beranda','Beranda'],['katalog','Katalog'],['perpustakaan','Perpustakaan'],...(store.isAdmin?[['admin','Admin']]:[])];
+  let view;
+  if(cur)view=html`<${Detail} g=${cur} games=${games} store=${store} dm=${dm} go=${go}/>`;
+  else if(gid)view=html`<div class="empty"><p>Game tidak ditemukan.</p><a class="btn" href="#katalog">Ke katalog</a></div>`;
+  else if(tab==='katalog')view=html`<${Catalog} games=${games} store=${store} go=${go} q=${q} setQ=${setQ} genres=${genres} setGenre=${setGenre} plat=${plat} setPlat=${setPlat}/>`;
+  else if(tab==='perpustakaan')view=html`<${Library} games=${games} store=${store} go=${go}/>`;
+  else if(tab==='akun')view=html`<${Account} store=${store}/>`;
+  else if(tab==='admin')view=html`<${Admin} games=${games} all=${all} store=${store}/>`;
+  else view=html`<${Home} games=${games} store=${store} go=${go} setGenre=${setGenre} setPlat=${setPlat}/>`;
+  return html`<div>
+    <${Intro}/>
+    <header class="top"><div class="wrap bar">
+      <a class="logo" href="#beranda"><i>PS</i><span>GAME WEB</span></a>
+      <label class="search"><span style=${{position:'absolute',left:'-9999px'}}>Cari game</span>${Icon.search}<input id="q" type="search" placeholder="Cari game atau pengembang…" value=${q} onInput=${e=>onSearch(e.target.value)}/></label>
+      <nav class="main" aria-label="Navigasi utama">${nav.map(([k,l])=>html`<a key=${k} href=${'#'+k} class=${tab===k?'on':''}>${l}</a>`)}</nav>
+      <a class="chip-user" href="#akun"><span class="dot">${Icon.user}</span>${store.isAdmin?'Admin':'Tamu'}</a>
+    </div></header>
+    <main class="wrap">${view}</main>
+    <footer><div class="wrap">Semua judul, studio, dan sampul di situs ini adalah data contoh buatan sendiri. “PlayStation”, “PS4”, dan “PS5” adalah merek dagang Sony Interactive Entertainment; situs ini tidak berafiliasi dengan Sony.<div style=${{marginTop:'14px',textAlign:'center',fontSize:'13px',letterSpacing:'.14em'}}>Made by <b style=${{color:'var(--neon)',fontFamily:"'Chakra Petch',sans-serif",letterSpacing:'.22em',textShadow:'0 0 14px var(--glow)'}}>Arfa</b></div></div></footer>
+    ${store.msg&&html`<div class="toast" role="status">${store.msg}</div>`}
+  </div>`;
+}
+ReactDOM.createRoot(document.getElementById('root')).render(html`<${App}/>`);
+</script>
+
+</body></html>
