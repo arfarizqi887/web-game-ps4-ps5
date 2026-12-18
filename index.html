@@ -165,6 +165,12 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
 }
 @media (max-width:520px){.grid{grid-template-columns:repeat(3,1fr);gap:8px}.grid .card{padding:5px 5px 8px}.grid .card h3{font-size:12px}.grid .card .meta .mono{display:none}.logo span{display:none}.file{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* ===== GESER ===== */
+.hero{touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab}
+.hero a,.hero img{-webkit-user-drag:none}
+.row{cursor:grab;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.row.drag{cursor:grabbing;scroll-snap-type:none;user-select:none}
+.row.drag a,.row.drag .card{pointer-events:none}
 /* ===== EFEK RINGAN ===== */
 .btn{position:relative;overflow:hidden}
 .btn::after{content:"";position:absolute;top:0;left:-70%;width:50%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.3),transparent);transform:skewX(-20deg);transition:left .5s}
@@ -315,14 +321,18 @@ function Card({g,store,go}){
 
 /* ---------- Beranda ---------- */
 function Hero({list,go}){
-  const [i,setI]=useState(0),[hov,setHov]=useState(false);
+  const [i,setI]=useState(0),[hov,setHov]=useState(false),sw=useRef(null),moved=useRef(false);
   useEffect(()=>{
     if(hov||list.length<2||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
     const t=setInterval(()=>setI(x=>(x+1)%list.length),7000);return()=>clearInterval(t);
   },[hov,list.length]);
   if(!list.length)return null;
   const g=list[i%list.length],h=hash(g.id)%360;
-  return html`<section class="hero" aria-label="Game unggulan" onMouseEnter=${()=>setHov(true)} onMouseLeave=${()=>setHov(false)}>
+  const n=list.length;
+  const pd=e=>{if(e.target.closest('.hero-nav'))return;sw.current={x:e.clientX,y:e.clientY};moved.current=false};
+  const pu=e=>{const s0=sw.current;sw.current=null;if(!s0)return;const dx=e.clientX-s0.x,dy=e.clientY-s0.y;
+    if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.2){moved.current=true;setI(x=>(((x+(dx<0?1:-1))%n)+n)%n)}};
+  return html`<section class="hero" aria-label="Game unggulan" onPointerDown=${pd} onPointerUp=${pu} onPointerCancel=${()=>{sw.current=null}} onClickCapture=${e=>{if(moved.current){e.preventDefault();e.stopPropagation();moved.current=false}}} onDragStart=${e=>e.preventDefault()} onMouseEnter=${()=>setHov(true)} onMouseLeave=${()=>setHov(false)}>
     <div class="slide" key=${g.id}>
       <div class="slide-bg" style=${{background:`radial-gradient(circle at 70% 40%,hsl(${h} 90% 50%),transparent 60%)`}}></div>
       <div>
@@ -574,6 +584,7 @@ function Detail({g,games,store,dm,go}){
         </div>
         <dl class="specs">
           <div><dt>Pengembang</dt><dd>${g.dev||'—'}</dd></div>
+          ${g.cusa&&html`<div><dt>Kode CUSA</dt><dd style=${{fontFamily:'ui-monospace,Menlo,monospace',letterSpacing:'.04em',userSelect:'all'}}>${g.cusa}</dd></div>`}
           <div><dt>Ukuran file</dt><dd class="mono">${fmtSize(g.sizeMB)}</dd></div>
           <div><dt>Format</dt><dd class="mono">${(g.formats||[]).join(' · ')||'—'}</dd></div>
           <div><dt>Region</dt><dd>${(g.region||[]).join(', ')}</dd></div>
@@ -631,7 +642,7 @@ function Account({store}){
 }
 
 /* ---------- Admin ---------- */
-const emptyForm={title:'',platform:'PS5',genre:'Action',cats:[],desc:'',long:'',sizeMB:'',region:'Global',lang:'Indonesia, Inggris',formats:'PKG',status:'Ya',note:'',dev:'',srcName:'',srcUrl:'',license:'',trailer:'',files:[blankFile()],kind:'game',cover:'',shots:[]};
+const emptyForm={title:'',platform:'PS5',genre:'Action',cats:[],desc:'',long:'',sizeMB:'',region:'Global',lang:'Indonesia, Inggris',formats:'PKG',status:'Ya',note:'',dev:'',cusa:'',srcName:'',srcUrl:'',license:'',trailer:'',files:[blankFile()],kind:'game',cover:'',shots:[]};
 function Admin({games,store,all}){
   const [f,setF]=useState(emptyForm),[edit,setEdit]=useState(null),[err,setErr]=useState('');
   const set=(k,v)=>setF(x=>({...x,[k]:v}));
@@ -649,7 +660,7 @@ function Admin({games,store,all}){
   const setFile=(i,k,v)=>setF(x=>({...x,files:x.files.map((r,j)=>j===i?{...r,[k]:v}:r)}));
   const totalDl=Object.values(store.dl).reduce((a,b)=>a+b,0);
   if(!store.isAdmin)return html`<div class="empty"><p>Dashboard admin hanya untuk admin.</p>${isPaired()&&html`<a class="btn pri" href="#akun">Masuk admin</a>`}</div>`;
-  const load=g=>{setEdit(g.id);setF({title:g.title,platform:g.platform||'PS5',genre:g.genre,cats:g.cats.filter(c=>c!==g.genre),desc:g.desc,long:g.long||'',sizeMB:sizeText(g.sizeMB),region:(g.region||[]).join(', '),lang:(g.lang||[]).join(', '),formats:(g.formats||[]).join(', '),status:g.compat?.status||'Ya',note:g.compat?.note||'',dev:g.dev||'',srcName:g.source.name,srcUrl:g.source.url,license:g.source.license,trailer:g.trailer||'',kind:g.kind||'game',cover:g.cover||'',shots:g.shots||[],
+  const load=g=>{setEdit(g.id);setF({title:g.title,platform:g.platform||'PS5',genre:g.genre,cats:g.cats.filter(c=>c!==g.genre),desc:g.desc,long:g.long||'',sizeMB:sizeText(g.sizeMB),region:(g.region||[]).join(', '),lang:(g.lang||[]).join(', '),formats:(g.formats||[]).join(', '),status:g.compat?.status||'Ya',note:g.compat?.note||'',dev:g.dev||'',cusa:g.cusa||'',srcName:g.source.name,srcUrl:g.source.url,license:g.source.license,trailer:g.trailer||'',kind:g.kind||'game',cover:g.cover||'',shots:g.shots||[],
     files:(g.files&&g.files.length?g.files:[{}]).map(x=>({label:x.label||'',format:x.format||'',url:x.url||'',managed:!!x.managed,size:sizeText(x.sizeMB)}))});window.scrollTo({top:0,behavior:'smooth'})};
   const submit=async e=>{e.preventDefault();setErr('');
     const mainSize=parseSize(f.sizeMB);if(mainSize===undefined)return setErr('Ukuran game tidak valid. Contoh: 12.5 atau 800 MB (tanpa satuan dianggap GB).');
@@ -659,11 +670,13 @@ function Admin({games,store,all}){
     if(!f.title.trim()||!f.desc.trim())return setErr('Judul dan deskripsi wajib diisi.');
     if(f.srcUrl&&!/^https:\/\//.test(f.srcUrl))return setErr('URL sumber harus diawali https://');
     if(!files.length||files.some(x=>!/^(https:\/\/|uji\/)/.test(x.url||'')))return setErr('Isi minimal satu berkas unduhan dengan URL yang diawali https://');
+    const cusa=f.cusa.trim().toUpperCase();
+    if(cusa&&!/^CUSA\d{5}$/.test(cusa))return setErr('Kode CUSA harus berformat CUSA diikuti 5 angka. Contoh: CUSA12345');
     if(!f.license.trim())return setErr('Isi lisensi atau izin distribusi. Hanya konten legal yang boleh dipublikasikan.');
     const id=edit||slug(f.title)||('game-'+Date.now());
     if(!edit&&all.some(x=>x.id===id))return setErr('Judul ini sudah ada.');
     const split=s=>s.split(',').map(x=>x.trim()).filter(Boolean);
-    const g={id,title:f.title.trim(),kind:f.kind,platform:f.platform,dev:f.dev,genre:f.genre,cats:[...new Set([f.genre,...f.cats])],desc:f.desc.trim(),long:f.long.trim()||f.desc.trim(),
+    const g={id,title:f.title.trim(),kind:f.kind,platform:f.platform,dev:f.dev,cusa:cusa||undefined,genre:f.genre,cats:[...new Set([f.genre,...f.cats])],desc:f.desc.trim(),long:f.long.trim()||f.desc.trim(),
       sizeMB:mainSize,region:split(f.region),lang:split(f.lang),formats:split(f.formats),compat:{status:f.status,note:f.note},
       source:{name:f.srcName||f.srcUrl,url:f.srcUrl,license:f.license},files,trailer:f.trailer||null,cover:f.cover||null,shots:f.shots,hidden:false,addedAt:Date.now()};
     if(JSON.stringify(g).length>235000)return setErr('Data terlalu besar. Kurangi jumlah tangkapan layar atau hapus cover.');
@@ -678,6 +691,7 @@ function Admin({games,store,all}){
       <label>Platform<select id="a-platform" value=${f.platform} onChange=${e=>set('platform',e.target.value)}><option>PS4</option><option>PS5</option><option>PS4/PS5</option></select></label>
       <label>Genre utama<select id="a-genre" value=${f.genre} onChange=${e=>set('genre',e.target.value)}>${GENRES.map(x=>html`<option key=${x} value=${x}>${GENRE_LABEL[x]||x}</option>`)}</select></label>
       <label>Pengembang<input id="a-dev" type="text" value=${f.dev} onInput=${e=>set('dev',e.target.value)}/></label>
+      <label>Kode CUSA<input id="a-cusa" type="text" placeholder="contoh: CUSA12345" value=${f.cusa} onInput=${e=>set('cusa',e.target.value.toUpperCase())}/></label>
       <div class="full"><div class="muted" style=${{fontSize:'13px',marginBottom:'6px'}}>Kategori tambahan</div><div class="chips">${GENRES.filter(x=>x!==f.genre).map(x=>html`<button type="button" key=${x} class=${'chip'+(f.cats.includes(x)?' on':'')} onClick=${()=>set('cats',f.cats.includes(x)?f.cats.filter(c=>c!==x):[...f.cats,x])}>${GENRE_LABEL[x]||x}</button>`)}</div></div>
       <label class="full">Deskripsi singkat<textarea id="a-desc" rows="2" value=${f.desc} onInput=${e=>set('desc',e.target.value)}></textarea></label>
       <label class="full">Deskripsi lengkap<textarea id="a-long" rows="3" value=${f.long} onInput=${e=>set('long',e.target.value)}></textarea></label>
@@ -757,9 +771,23 @@ function useStore(){
   const login=async(n,pw)=>{if(!isPaired())return 'device';const h=await sha256(n.trim().toLowerCase()+':'+pw);if(h&&h===ADMIN_HASH){setAdmin(true);lsSet('adm',h);return true}return false};
   const logout=()=>{setAdmin(false);lsSet('adm','')};
   const unpair=()=>{setAdmin(false);lsSet('adm','');lsSet('dev','')};
-  useEffect(()=>{if(db)return;
-    fetch('games.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!Array.isArray(j))return;const o={};
-      j.forEach(x=>{if(x&&x.id&&x.title&&x.source&&Array.isArray(x.files)&&Array.isArray(x.cats))o[x.id]=x});setRemote(o)}).catch(()=>{})},[db]);
+  useEffect(()=>{if(db)return;let stop=false;
+    const hs=g=>{const t=JSON.stringify(g);let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return h};
+    const push=async(title,body)=>{try{if(!('Notification' in window)||Notification.permission!=='granted')return;
+      const o={body,tag:'games-update',renotify:true};
+      const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();
+      if(reg&&reg.showNotification)await reg.showNotification(title,o);else new Notification(title,o)}catch(e){}};
+    const check=()=>fetch('games.json?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(stop||!Array.isArray(j))return;const o={},cur={};
+      j.forEach(x=>{if(x&&x.id&&x.title&&x.source&&Array.isArray(x.files)&&Array.isArray(x.cats)){o[x.id]=x;cur[x.id]=hs(x)}});setRemote(o);
+      const seen=lsGet('seen',null);lsSet('seen',cur);if(!seen)return;
+      const ch=Object.keys(cur).filter(id=>seen[id]!==cur[id]).map(id=>o[id].title);
+      if(!ch.length)return;
+      const txt=ch.length<=2?ch.join(', '):ch.slice(0,2).join(', ')+' +'+(ch.length-2)+' lainnya';
+      toast('games.json diperbarui: '+txt);push('Katalog diperbarui',txt+(ch.length===1?' baru ditambahkan atau diubah.':' baru ditambahkan atau diubah.'))}).catch(()=>{});
+    try{navigator.serviceWorker&&navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+    check();const iv=setInterval(check,60000),vis=()=>{if(!document.hidden)check()};
+    document.addEventListener('visibilitychange',vis);addEventListener('focus',vis);
+    return()=>{stop=true;clearInterval(iv);document.removeEventListener('visibilitychange',vis);removeEventListener('focus',vis)}},[db]);
   useEffect(()=>{if(db)return;const o={};hist.forEach(h=>{o[h.gid]=(o[h.gid]||0)+1});setDl(o)},[hist,db]);
   const toggleBm=async id=>{
     const on=!!bm[id];
@@ -780,6 +808,15 @@ function useStore(){
 }
 
 /* ---------- App ---------- */
+function NotifBar(){
+  const ok='Notification' in window;
+  const [p,setP]=useState(ok?Notification.permission:'denied'),[hide,setHide]=useState(()=>lsGet('nhide',0)>Date.now());
+  if(!ok||p!=='default'||hide)return null;
+  const ask=async()=>{try{const r=await Notification.requestPermission();setP(r)}catch(e){setP('denied')}};
+  return html`<div class="notice" style=${{display:'flex',gap:'12px',alignItems:'center',justifyContent:'space-between',flexWrap:'wrap',marginTop:'14px'}}>
+    <span>Aktifkan notifikasi agar kamu tahu setiap kali katalog game diperbarui.</span>
+    <span style=${{display:'flex',gap:'8px'}}><button class="btn pri sm" type="button" onClick=${ask}>Izinkan notifikasi</button>
+    <button class="btn sm" type="button" onClick=${()=>{lsSet('nhide',Date.now()+864e5);setHide(true)}}>Nanti</button></span></div>`}
 function App(){
   const store=useStore(),dm=useDownloader(store);
   const [route,setRoute]=useState(location.hash.slice(1)),[q,setQ]=useState(''),[genres,setGenre]=useState([]),[plat,setPlat]=useState('all');
@@ -813,13 +850,25 @@ function App(){
       <nav class="main" aria-label="Navigasi utama">${nav.map(([k,l])=>html`<a key=${k} href=${'#'+k} class=${tab===k?'on':''}>${l}</a>`)}</nav>
       <a class="chip-user" href="#akun"><span class="dot">${Icon.user}</span>${store.isAdmin?'Admin':'Tamu'}</a>
     </div></header>
-    <main class="wrap">${view}</main>
+    <main class="wrap"><${NotifBar}/>${view}</main>
     <footer><div class="wrap">Semua judul, studio, dan sampul di situs ini adalah data contoh buatan sendiri. “PlayStation”, “PS4”, dan “PS5” adalah merek dagang Sony Interactive Entertainment; situs ini tidak berafiliasi dengan Sony.<div style=${{marginTop:'14px',textAlign:'center',fontSize:'13px',letterSpacing:'.14em'}}>Made by <b style=${{color:'var(--neon)',fontFamily:"'Chakra Petch',sans-serif",letterSpacing:'.22em',textShadow:'0 0 14px var(--glow)'}}>Morgan</b></div><div style=${{marginTop:'8px',textAlign:'center',fontSize:'12px',color:'var(--muted)'}}>Web masih dalam tahap pengembangan</div></div></footer>
     ${store.msg&&html`<div class="toast" role="status">${store.msg}</div>`}
   </div>`;
 }
 ReactDOM.createRoot(document.getElementById('root')).render(html`<${App}/>`);
 
+/* ---------- Geser rak horizontal dengan mouse ---------- */
+(()=>{
+  let r=null,sx=0,sl=0,mv=0;
+  document.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0)return;const el=e.target.closest&&e.target.closest('.row');if(!el)return;
+    r=el;sx=e.clientX;sl=el.scrollLeft;mv=0});
+  addEventListener('pointermove',e=>{if(!r)return;const dx=e.clientX-sx;mv=Math.max(mv,Math.abs(dx));
+    if(mv>5)r.classList.add('drag');if(r.classList.contains('drag'))r.scrollLeft=sl-dx});
+  const end=()=>{if(!r)return;const el=r,was=el.classList.contains('drag');r=null;
+    if(was){const stop=ev=>{ev.stopPropagation();ev.preventDefault()};addEventListener('click',stop,true);setTimeout(()=>removeEventListener('click',stop,true),0)}
+    el.classList.remove('drag')};
+  addEventListener('pointerup',end);addEventListener('pointercancel',end);
+})();
 /* ---------- Efek ringan: muncul saat scroll ---------- */
 (()=>{
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
