@@ -482,7 +482,7 @@ function DownloadBox({g,store,dm}){
   return html`<div class="panel"><h3 style=${{marginBottom:'6px'}}>Unduh</h3>
     <p class="muted" style=${{margin:'0 0 8px',fontSize:'14px'}}>Sumber: ${g.source.url?html`<a href=${g.source.url} target="_blank" rel="noopener">${g.source.name}</a>`:g.source.name} · Lisensi: ${g.source.license}</p>
     ${g.files.map((f,i)=>html`<div class="file" key=${i}>
-      <div><strong>${f.label}</strong><div style=${{display:'flex',gap:'6px',marginTop:'4px',flexWrap:'wrap'}}>
+      <div><strong>${g.cusa?g.cusa+' · ':''}${f.label}</strong><div style=${{display:'flex',gap:'6px',marginTop:'4px',flexWrap:'wrap'}}>
         <span class="pill mute">${f.format||'—'}</span><span class="pill mute">${fmtSize(f.sizeMB??g.sizeMB)}</span>
         <span class=${'pill '+(f.managed?'ok':'mute')}>${f.managed?'Unduhan terkelola, bisa jeda/lanjut':'Dibuka di tab baru'}</span></div></div>
       <div style=${{display:'flex',gap:'8px',flexWrap:'wrap'}}>
@@ -675,7 +675,6 @@ function Detail({g,games,store,dm,go}){
         </div>
         <dl class="specs">
           <div><dt>Pengembang</dt><dd>${g.dev||'—'}</dd></div>
-          ${g.cusa&&html`<div><dt>Kode</dt><dd style=${{fontFamily:'ui-monospace,Menlo,monospace',letterSpacing:'.04em',userSelect:'all'}}>${g.cusa}</dd></div>`}
           <div><dt>Ukuran file</dt><dd class="mono">${fmtSize(g.sizeMB)}</dd></div>
           <div><dt>Format</dt><dd class="mono">${(g.formats||[]).join(' · ')||'—'}</dd></div>
           <div><dt>Region</dt><dd>${(g.region||[]).join(', ')}</dd></div>
