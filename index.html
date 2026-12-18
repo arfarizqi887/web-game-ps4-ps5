@@ -165,6 +165,9 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
 }
 @media (max-width:520px){.grid{grid-template-columns:repeat(3,1fr);gap:8px}.grid .card{padding:5px 5px 8px}.grid .card h3{font-size:12px}.grid .card .meta .mono{display:none}.logo span{display:none}.file{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.about.clamp{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.linkbtn{background:none;border:0;padding:6px 0 0;color:var(--neon,#27b5ff);font:inherit;font-size:13px;cursor:pointer}
+.linkbtn:hover{text-decoration:underline}
 /* ===== ULASAN ===== */
 .stars{display:inline-flex;gap:2px;vertical-align:middle}
 .stars i,.stars button{font-style:normal;color:#3a4766;line-height:1;background:none;border:0;padding:0 1px;cursor:default}
@@ -632,6 +635,12 @@ function Reviews({g,store}){
     </div>`)}</div>`:html`<div class="empty" style=${{marginTop:'12px'}}>Belum ada ulasan. Jadilah yang pertama.</div>`}
     ${rv.mode==='local'&&html`<small class="muted" style=${{display:'block',marginTop:'8px'}}>Ulasan saat ini hanya tersimpan di browser ini.</small>`}
   </div>`}
+function More({text}){
+  const [open,setOpen]=useState(false);
+  useEffect(()=>{setOpen(false)},[text]);
+  const long=(text||'').length>180;
+  return html`<div><p class=${'about'+(long&&!open?' clamp':'')} style=${{maxWidth:'70ch',margin:0,whiteSpace:'pre-line'}}>${text}</p>
+    ${long&&html`<button type="button" class="linkbtn" aria-expanded=${open} onClick=${()=>setOpen(o=>!o)}>${open?'Lebih sedikit ▲':'Selengkapnya ▼'}</button>`}</div>`}
 function Detail({g,games,store,dm,go}){
   const similar=useMemo(()=>games.filter(x=>x.id!==g.id).map(x=>({x,s:x.cats.filter(c=>g.cats.includes(c)).length+(x.kind===g.kind?.5:0)})).filter(o=>o.s>0).sort((a,b)=>b.s-a.s).slice(0,5).map(o=>o.x),[g,games]);
   const on=!!store.bm[g.id];
@@ -659,7 +668,7 @@ function Detail({g,games,store,dm,go}){
           <div><dt>Lisensi</dt><dd>${g.source.license}</dd></div>
           <div><dt>Platform</dt><dd>${g.platform}</dd></div>
         </dl>
-        <h3 style=${{margin:'22px 0 8px'}}>Tentang</h3><p style=${{maxWidth:'70ch'}}>${g.long||g.desc}</p>
+        <h3 style=${{margin:'22px 0 8px'}}>Tentang</h3><${More} text=${g.long||g.desc}/>
       </div>
     </div>
     ${g.shots&&g.shots.length?html`<${Shots} g=${g}/>`
