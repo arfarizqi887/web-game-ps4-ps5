@@ -578,6 +578,21 @@ function Intro(){
     <span class="i-skip">Ketuk untuk melewati</span>
   </div>`;
 }
+const deviceId=()=>{let d=lsGet('did','');if(!d){d=Math.random().toString(36).slice(2)+Date.now().toString(36);lsSet('did',d)}return d};
+const devInfo=()=>{const u=navigator.userAgent;const os=/Android/i.test(u)?'Android':/iPhone|iPad|iPod/i.test(u)?'iOS':/Windows/i.test(u)?'Windows':/Mac/i.test(u)?'macOS':/Linux/i.test(u)?'Linux':'Lainnya';
+  return {os,kind:/Mobi|Android|iPhone/i.test(u)?'HP':/iPad|Tablet/i.test(u)?'Tablet':'Komputer'}};
+function useVisitors(store,watch){
+  const [n,setN]=useState(null),db=store.db;
+  useEffect(()=>{const id=deviceId(),now=Date.now(),first=lsGet('vfirst',0)||now;lsSet('vfirst',first);
+    const rec={first,last:now,...devInfo()};
+    try{if(db)db.doc('visitors/'+id).set(rec).catch(()=>{});
+      else if(REVIEWS_DB)fetch(REVIEWS_DB+'/visitors/'+id+'.json',{method:'PUT',body:JSON.stringify(rec)}).catch(()=>{})}catch(e){}},[!!db]);
+  useEffect(()=>{if(!watch)return;let stop=false,un;
+    if(db){un=db.collection('visitors').onSnapshot(sn=>setN(sn.docs.length),()=>{});return()=>{un&&un()}}
+    if(!REVIEWS_DB){setN(1);return}
+    const load=()=>fetch(REVIEWS_DB+'/visitors.json?shallow=true').then(r=>r.ok?r.json():null).then(j=>{if(!stop)setN(j?Object.keys(j).length:0)}).catch(()=>{});
+    load();const iv=setInterval(load,15000);return()=>{stop=true;clearInterval(iv)}},[watch,!!db]);
+  return n}
 function useReviews(gid,store){
   const [list,setList]=useState([]),db=store.db;
   const did=useMemo(()=>{let d=lsGet('did','');if(!d){d=Math.random().toString(36).slice(2)+Date.now().toString(36);lsSet('did',d)}return d},[]);
@@ -719,6 +734,7 @@ function Account({store}){
 /* ---------- Admin ---------- */
 const emptyForm={title:'',platform:'PS5',genre:'Action',cats:[],desc:'',long:'',sizeMB:'',region:'Global',lang:'Indonesia, Inggris',formats:'PKG',status:'Ya',note:'',dev:'',cusa:'',srcName:'',srcUrl:'',license:'',trailer:'',files:[blankFile()],kind:'game',cover:'',shots:[]};
 function Admin({games,store,all}){
+  const visitors=useVisitors(store,true);
   const [f,setF]=useState(emptyForm),[edit,setEdit]=useState(null),[err,setErr]=useState('');
   const set=(k,v)=>setF(x=>({...x,[k]:v}));
   const pickCover=async e=>{const file=e.target.files&&e.target.files[0];e.target.value='';if(!file)return;setErr('');
@@ -757,7 +773,7 @@ function Admin({games,store,all}){
     if(JSON.stringify(g).length>235000)return setErr('Data terlalu besar. Kurangi jumlah tangkapan layar atau hapus cover.');
     const ok=await store.saveGame(g);if(ok){setF(emptyForm);setEdit(null);store.toast('Game disimpan.')}};
   return html`<div><h1 style=${{marginBottom:'14px'}}>Dashboard admin</h1>
-    <div class="stats"><div class="stat"><b>${all.length}</b><span>Judul di katalog</span></div><div class="stat"><b>${totalDl}</b><span>Unduhan tercatat (akun masuk)</span></div>
+    <div class="stats"><div class="stat"><b>${all.length}</b><span>Judul di katalog</span></div><div class="stat"><b>${visitors===null?'…':visitors}</b><span>Pengunjung (per perangkat)</span></div><div class="stat"><b>${totalDl}</b><span>Unduhan tercatat (akun masuk)</span></div>
       <div class="stat"><b>${all.filter(g=>g.hidden).length}</b><span>Disembunyikan</span></div></div>
     ${!store.db&&html`<div class="notice">Perubahan tersimpan di browser ini. Agar pengunjung lain ikut melihat, tekan Ekspor games.json di bagian Publikasi ke GitHub, lalu ganti file games.json di repo.</div>`}
     <div class="sec"><h2>${edit?'Edit game':'Tambah game'}</h2>${edit&&html`<button class="btn sm" onClick=${()=>{setEdit(null);setF(emptyForm)}}>Batal edit</button>`}</div>
@@ -892,6 +908,7 @@ function NotifBar(){
     <button class="btn sm" type="button" onClick=${()=>{lsSet('nhide',Date.now()+864e5);setHide(true)}}>Nanti</button></span></div>`}
 function App(){
   const store=useStore(),dm=useDownloader(store);
+  useVisitors(store,false);
   const [route,setRoute]=useState(location.hash.slice(1)),[q,setQ]=useState(''),[genres,setGenre]=useState([]),[plat,setPlat]=useState('all');
   useEffect(()=>{const f=()=>{setRoute(location.hash.slice(1));window.scrollTo(0,0)};addEventListener('hashchange',f);return()=>removeEventListener('hashchange',f)},[]);
   const go=r=>{location.hash=r};
