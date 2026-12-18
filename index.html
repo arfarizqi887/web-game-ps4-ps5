@@ -810,10 +810,10 @@ function Admin({games,store,all}){
       <div class="full"><div class="muted" style=${{fontSize:'13px',marginBottom:'6px'}}>Berkas unduhan (${f.files.length})</div>
         <div style=${{display:'grid',gap:'10px'}}>${f.files.map((x,i)=>html`<div class="panel" key=${i} style=${{padding:'12px',display:'grid',gap:'10px'}}>
           <div class="form">
-            <label>Kode (CUSA atau PPSA)<input type="text" id=${'f'+i+'-code'} placeholder="CUSA12345 atau PPSA01234" value=${x.code||''} onInput=${e=>setFile(i,'code',e.target.value.toUpperCase())}/></label>
+            <label>Kode (CUSA atau PPSA, terisi otomatis dari URL)<input type="text" id=${'f'+i+'-code'} placeholder="CUSA12345 atau PPSA01234" value=${x.code||''} onInput=${e=>setF(y=>({...y,files:y.files.map((r,j)=>j!==i?r:{...r,code:e.target.value.toUpperCase(),auto:false})}))}/></label>
             <label>Label<input type="text" id=${'f'+i+'-label'} value=${x.label} onInput=${e=>setFile(i,'label',e.target.value)}/></label>
             <label>Format (PKG, ZIP…)<input type="text" id=${'f'+i+'-format'} value=${x.format} onInput=${e=>setFile(i,'format',e.target.value)}/></label>
-            <label>URL (https)<input type="text" id=${'f'+i+'-url'} value=${x.url} onInput=${e=>setFile(i,'url',e.target.value)}/></label>
+            <label>URL (https)<input type="text" id=${'f'+i+'-url'} value=${x.url} onInput=${e=>{const v=e.target.value,m=v.match(/(CUSA|PPSA)\d{5}/i);setF(y=>({...y,files:y.files.map((r,j)=>j!==i?r:{...r,url:v,...(m&&(!r.code||r.auto)?{code:m[0].toUpperCase(),auto:true}:{})})}))}}/></label>
             <label>Ukuran berkas (GB)<input type="text" inputmode="text" autocomplete="off" id=${'f'+i+'-size'} placeholder="contoh: 12.5 atau 800 MB" value=${x.size} onInput=${e=>setFile(i,'size',e.target.value)}/></label>
           </div>
           <div style=${{display:'flex',justifyContent:'space-between',alignItems:'center',gap:'10px',flexWrap:'wrap'}}>
