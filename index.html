@@ -731,67 +731,36 @@ function Account({store}){
 }
 
 /* ---------- Admin ---------- */
-const emptyForm={title:'',platform:'PS5',genre:'Action',cats:[],desc:'',long:'',sizeMB:'',region:'Global',lang:'Indonesia, Inggris',formats:'PKG',status:'Ya',note:'',dev:'',cusa:'',srcName:'',srcUrl:'',license:'',trailer:'',files:[blankFile()],kind:'game',cover:'',shots:[],devAuto:false,genreAuto:false,descAuto:false,longAuto:false};
+const emptyForm={title:'',platform:'PS5',genre:'Action',cats:[],desc:'',long:'',sizeMB:'',region:'Global',lang:'Indonesia, Inggris',formats:'PKG',status:'Ya',note:'',dev:'',cusa:'',srcName:'',srcUrl:'',license:'',trailer:'',files:[blankFile()],kind:'game',cover:'',shots:[]};
 function Admin({games,store,all}){
   const visitors=useVisitors(store,true);
   const [f,setF]=useState(emptyForm),[edit,setEdit]=useState(null),[err,setErr]=useState('');
   const set=(k,v)=>setF(x=>({...x,[k]:v}));
   const [devHint,setDevHint]=useState('');
-  const [descHint,setDescHint]=useState('');
   const autoDev=!f.dev||f.devAuto,autoGenre=f.genreAuto===true||(f.genreAuto===undefined&&!edit);
-  const autoDesc=!f.desc||f.descAuto,autoLong=!f.long||f.longAuto;
   const mapGenre=n=>{n=(n||'').toLowerCase();
     if(/racing/.test(n))return 'Racing';if(/fighting|beat .?em/.test(n))return 'Fighting';if(/role-playing|rpg/.test(n))return 'RPG';
     if(/horror/.test(n))return 'Horror';if(/sport|football|soccer|basketball/.test(n))return 'Sports';if(/open.world|sandbox/.test(n))return 'Open World';
     if(/multiplayer/.test(n))return 'Multiplayer';if(/adventure/.test(n))return 'Adventure';if(/action|shooter|platform|stealth|hack and slash|survival/.test(n))return 'Action';return null};
-  const capFirst=s=>s?s.charAt(0).toUpperCase()+s.slice(1):'';
-  useEffect(()=>{const t=f.title.trim();setDevHint('');setDescHint('');
-    if(t.length<3||(!autoDev&&!autoGenre&&!autoDesc&&!autoLong))return;
+  useEffect(()=>{const t=f.title.trim();setDevHint('');
+    if(t.length<3||(!autoDev&&!autoGenre))return;
     const ac=new AbortController(),W='https://www.wikidata.org/w/api.php?format=json&origin=*&';
     const h=setTimeout(async()=>{try{
       const j=async u=>(await fetch(W+u,{signal:ac.signal})).json();
       const r=await j('action=wbsearchentities&type=item&language=en&limit=8&search='+encodeURIComponent(t));
-      const hit=(r.search||[]).find(x=>/video game/i.test(x.description||''))||(r.search||[])[0];if(!hit)return;
-      const e=await j('action=wbgetentities&props=claims|descriptions|sitelinks&languages=id|en&sitefilter=idwiki|enwiki&ids='+hit.id);
-      const ent=(e.entities||{})[hit.id]||{};
-      const cl=ent.claims||{};
-      const descId=ent.descriptions?.id?.value||'';
-      const descEn=ent.descriptions?.en?.value||hit.description||'';
-      const shortDesc=capFirst(descId||descEn);
+      const hit=(r.search||[]).find(x=>/video game/i.test(x.description||''));if(!hit)return;
+      const e=await j('action=wbgetentities&props=claims&ids='+hit.id),cl=(e.entities[hit.id]||{}).claims||{};
       const qs=k=>[...new Set((cl[k]||[]).map(c=>c.mainsnak&&c.mainsnak.datavalue&&c.mainsnak.datavalue.value&&c.mainsnak.datavalue.value.id).filter(Boolean))];
-      const dq=qs('P178'),gq=qs('P136'),ids=[...dq,...gq];
-      let names=[],gens=[];
-      if(ids.length){
-        const l=await j('action=wbgetentities&props=labels&languages=en&ids='+ids.join('|'));
-        const lab=id=>l.entities[id]&&l.entities[id].labels&&l.entities[id].labels.en&&l.entities[id].labels.en.value;
-        names=dq.map(lab).filter(Boolean);
-        gens=[...new Set(gq.map(lab).map(mapGenre).filter(Boolean))];
-      }
-      let wikiExtract='';
-      const wikiTitleId=ent.sitelinks?.idwiki?.title;
-      const wikiTitleEn=ent.sitelinks?.enwiki?.title;
-      const fetchSummary=async(lang,title)=>{
-        try{
-          const res=await fetch(`https://${lang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title.replace(/ /g,'_'))}`,{signal:ac.signal});
-          if(!res.ok)return '';
-          const d=await res.json();
-          return (d.extract||'').trim();
-        }catch(_){return ''}
-      };
-      if(wikiTitleId)wikiExtract=await fetchSummary('id',wikiTitleId);
-      if(!wikiExtract&&wikiTitleEn)wikiExtract=await fetchSummary('en',wikiTitleEn);
-      const longDesc=wikiExtract||(shortDesc?shortDesc+(names.length?` Dikembangkan oleh ${names.join(', ')}.`:'')+'.':'');
+      const dq=qs('P178'),gq=qs('P136'),all=[...dq,...gq];if(!all.length)return;
+      const l=await j('action=wbgetentities&props=labels&languages=en&ids='+all.join('|'));
+      const lab=id=>l.entities[id]&&l.entities[id].labels&&l.entities[id].labels.en&&l.entities[id].labels.en.value;
+      const names=dq.map(lab).filter(Boolean),gens=[...new Set(gq.map(lab).map(mapGenre).filter(Boolean))];
       const got=[];
       setF(x=>{let n=x;
         if(names.length&&(!x.dev||x.devAuto)){n={...n,dev:names.join(', '),devAuto:true};got.push('pengembang')}
         if(gens.length&&(x.genreAuto===true||(x.genreAuto===undefined&&!edit))){n={...n,genre:gens[0],cats:gens.slice(1),genreAuto:true};got.push('genre')}
-        if(shortDesc&&(!x.desc||x.descAuto)){n={...n,desc:shortDesc,descAuto:true};got.push('deskripsi singkat')}
-        if(longDesc&&(!x.long||x.longAuto)){n={...n,long:longDesc,longAuto:true};got.push('deskripsi lengkap')}
         return n});
-      if(got.length){
-        setDevHint('Terisi otomatis dari Wikidata: '+got.join(', ')+'. Bisa diubah.');
-        setDescHint('Terisi otomatis dari Wikidata'+(wikiExtract?' & Wikipedia':'')+'. Bisa diubah.');
-      }
+      setDevHint('Pengembang dan genre bisa terisi otomatis dari Wikidata. Bisa diubah.')
     }catch(x){}},700);
     return()=>{clearTimeout(h);ac.abort()}},[f.title,f.platform]);
   const pickCover=async e=>{const file=e.target.files&&e.target.files[0];e.target.value='';if(!file)return;setErr('');
@@ -808,7 +777,7 @@ function Admin({games,store,all}){
   const setFile=(i,k,v)=>setF(x=>({...x,files:x.files.map((r,j)=>j===i?{...r,[k]:v}:r)}));
   const totalDl=Object.values(store.dl).reduce((a,b)=>a+b,0);
   if(!store.isAdmin)return html`<div class="empty"><p>Dashboard admin hanya untuk admin.</p>${isPaired()&&html`<a class="btn pri" href="#akun">Masuk admin</a>`}</div>`;
-  const load=g=>{setEdit(g.id);setF({title:g.title,platform:g.platform||'PS5',genre:g.genre,cats:g.cats.filter(c=>c!==g.genre),desc:g.desc,long:g.long||'',sizeMB:sizeText(g.sizeMB),region:(g.region||[]).join(', '),lang:(g.lang||[]).join(', '),formats:(g.formats||[]).join(', '),status:g.compat?.status||'Ya',note:g.compat?.note||'',dev:g.dev||'',cusa:g.cusa||'',srcName:g.source.name,srcUrl:g.source.url,license:g.source.license,trailer:g.trailer||'',kind:g.kind||'game',cover:g.cover||'',shots:g.shots||[],devAuto:false,genreAuto:false,descAuto:false,longAuto:false,
+  const load=g=>{setEdit(g.id);setF({title:g.title,platform:g.platform||'PS5',genre:g.genre,cats:g.cats.filter(c=>c!==g.genre),desc:g.desc,long:g.long||'',sizeMB:sizeText(g.sizeMB),region:(g.region||[]).join(', '),lang:(g.lang||[]).join(', '),formats:(g.formats||[]).join(', '),status:g.compat?.status||'Ya',note:g.compat?.note||'',dev:g.dev||'',cusa:g.cusa||'',srcName:g.source.name,srcUrl:g.source.url,license:g.source.license,trailer:g.trailer||'',kind:g.kind||'game',cover:g.cover||'',shots:g.shots||[],
     files:(g.files&&g.files.length?g.files:[{}]).map(x=>({code:x.code||g.cusa||'',label:x.label||'',format:x.format||'',url:x.url||'',managed:!!x.managed,size:sizeText(x.sizeMB)}))});window.scrollTo({top:0,behavior:'smooth'})};
   const submit=async e=>{e.preventDefault();setErr('');
     const mainSize=parseSize(f.sizeMB);if(mainSize===undefined)return setErr('Ukuran game tidak valid. Contoh: 12.5 atau 800 MB (tanpa satuan dianggap GB).');
@@ -841,8 +810,8 @@ function Admin({games,store,all}){
       <label>Genre utama<select id="a-genre" value=${f.genre} onChange=${e=>setF(x=>({...x,genre:e.target.value,genreAuto:false}))}>${GENRES.map(x=>html`<option key=${x} value=${x}>${GENRE_LABEL[x]||x}</option>`)}</select></label>
       <label>Pengembang${devHint&&html` <small class="muted">· ${devHint}</small>`}<input id="a-dev" type="text" placeholder="Terisi otomatis dari judul game" value=${f.dev} onInput=${e=>setF(x=>({...x,dev:e.target.value,devAuto:false}))}/></label>
       <div class="full"><div class="muted" style=${{fontSize:'13px',marginBottom:'6px'}}>Kategori tambahan</div><div class="chips">${GENRES.filter(x=>x!==f.genre).map(x=>html`<button type="button" key=${x} class=${'chip'+(f.cats.includes(x)?' on':'')} onClick=${()=>set('cats',f.cats.includes(x)?f.cats.filter(c=>c!==x):[...f.cats,x])}>${GENRE_LABEL[x]||x}</button>`)}</div></div>
-      <label class="full">Deskripsi singkat${descHint&&html` <small class="muted">· ${descHint}</small>`}<textarea id="a-desc" rows="2" placeholder="Terisi otomatis dari Wikidata" value=${f.desc} onInput=${e=>setF(x=>({...x,desc:e.target.value,descAuto:false}))}></textarea></label>
-      <label class="full">Deskripsi lengkap${descHint&&html` <small class="muted">· ${descHint}</small>`}<textarea id="a-long" rows="3" placeholder="Terisi otomatis dari Wikidata / Wikipedia" value=${f.long} onInput=${e=>setF(x=>({...x,long:e.target.value,longAuto:false}))}></textarea></label>
+      <label class="full">Deskripsi singkat<textarea id="a-desc" rows="2" value=${f.desc} onInput=${e=>set('desc',e.target.value)}></textarea></label>
+      <label class="full">Deskripsi lengkap<textarea id="a-long" rows="3" value=${f.long} onInput=${e=>set('long',e.target.value)}></textarea></label>
       <label>Ukuran (GB, kosong bila tidak diketahui)<input id="a-size" type="text" inputmode="text" autocomplete="off" placeholder="contoh: 12.5 atau 800 MB" value=${f.sizeMB} onInput=${e=>set('sizeMB',e.target.value)}/></label>
       <label>Region (pisahkan koma)<input id="a-region" type="text" value=${f.region} onInput=${e=>set('region',e.target.value)}/></label>
       <label>Bahasa<input id="a-lang" type="text" value=${f.lang} onInput=${e=>set('lang',e.target.value)}/></label>
