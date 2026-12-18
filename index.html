@@ -165,6 +165,14 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
 }
 @media (max-width:520px){.grid{grid-template-columns:repeat(3,1fr);gap:8px}.grid .card{padding:5px 5px 8px}.grid .card h3{font-size:12px}.grid .card .meta .mono{display:none}.logo span{display:none}.file{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* ===== ULASAN ===== */
+.stars{display:inline-flex;gap:2px;vertical-align:middle}
+.stars i,.stars button{font-style:normal;color:#3a4766;line-height:1;background:none;border:0;padding:0 1px;cursor:default}
+.stars button{cursor:pointer}
+.stars i.on,.stars button.on{color:#ffc94d;text-shadow:0 0 8px rgba(255,201,77,.45)}
+.rvlist{display:grid;gap:10px;margin-top:12px}
+.rv-item{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:rgba(255,255,255,.02)}
+.panel textarea{width:100%;box-sizing:border-box;background:var(--bg2,#0c1224);color:inherit;border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;resize:vertical}
 /* ===== GESER ===== */
 .hero{touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab}
 .hero a,.hero img{-webkit-user-drag:none}
@@ -259,6 +267,8 @@ const resizeImg=(file,W=300,H=420,q=.82)=>new Promise((res,rej)=>{
   fr.readAsDataURL(file)});
 const resizeCover=file=>resizeImg(file,300,420,.82);
 const MAX_SHOTS=5;
+/* Ulasan live untuk semua pengunjung: isi dengan URL Firebase Realtime Database, contoh 'https://nama-proyek-default-rtdb.firebaseio.com'. Kosong = ulasan hanya di browser ini. */
+const REVIEWS_DB='https://chat-live-9ca92-default-rtdb.asia-southeast1.firebasedatabase.app';
 const cap=async n=>{try{return (await window.claude?.use?.(n))||null}catch(e){return null}};
 const fmtSize=mb=>{if(mb==null||mb==='')return 'Sesuai rilis';const g=mb/1024;return (g>=10?g.toFixed(1):g>=0.1?g.toFixed(2):g.toFixed(3))+' GB'};
 /* ukuran diketik bebas, mis. "12.5", "12,5 GB", "800 MB"; tanpa satuan = GB. Disimpan dalam MB. */
@@ -565,6 +575,63 @@ function Intro(){
     <span class="i-skip">Ketuk untuk melewati</span>
   </div>`;
 }
+function useReviews(gid,store){
+  const [list,setList]=useState([]),db=store.db;
+  const did=useMemo(()=>{let d=lsGet('did','');if(!d){d=Math.random().toString(36).slice(2)+Date.now().toString(36);lsSet('did',d)}return d},[]);
+  const mode=db?'cap':REVIEWS_DB?'rtdb':'local';
+  useEffect(()=>{setList([]);
+    if(mode==='local'){setList(Object.values(lsGet('rev.'+gid,{})));return}
+    if(mode==='cap'){return db.collection('reviews').onSnapshot(sn=>{setList(sn.docs.map(d=>d.data()).filter(r=>r.gid===gid))},()=>{})}
+    let es,m={};const push=()=>setList(Object.values(m).filter(Boolean));
+    try{es=new EventSource(REVIEWS_DB+'/reviews/'+encodeURIComponent(gid)+'.json');
+      const on=ev=>{let d;try{d=JSON.parse(ev.data)}catch(e){return}if(!d)return;const path=d.path||'/',val=d.data;
+        if(path==='/'){if(ev.type==='put')m=val||{};else m={...m,...(val||{})}}
+        else{const id=path.split('/')[1];if(path.split('/').length>2)return;m={...m};if(val==null)delete m[id];else m[id]=val}
+        push()};
+      es.addEventListener('put',on);es.addEventListener('patch',on)}catch(e){}
+    return()=>{es&&es.close()}},[gid,mode,db]);
+  const add=async r=>{const o={...r,id:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),gid,dev:did,at:Date.now()};
+    if(mode==='local'){const m=lsGet('rev.'+gid,{});m[o.id]=o;lsSet('rev.'+gid,m);setList(Object.values(m));return true}
+    try{if(mode==='cap')await db.doc('reviews/'+o.id).set(o);
+      else{const res=await fetch(REVIEWS_DB+'/reviews/'+encodeURIComponent(gid)+'/'+o.id+'.json',{method:'PUT',body:JSON.stringify(o)});if(!res.ok)throw res.status}
+      return true}catch(e){store.toast(e===401||e===403?'Ditolak Firebase: ubah Rules database jadi .read dan .write true, lalu Publish.':e===404?'Alamat database salah atau database belum dibuat.':'Gagal mengirim ulasan. Cek koneksi atau alamat database.');return false}};
+  const del=async id=>{
+    if(mode==='local'){const m=lsGet('rev.'+gid,{});delete m[id];lsSet('rev.'+gid,m);setList(Object.values(m));return}
+    try{if(mode==='cap')await db.doc('reviews/'+id).delete();
+      else{const res=await fetch(REVIEWS_DB+'/reviews/'+encodeURIComponent(gid)+'/'+id+'.json',{method:'DELETE'});if(!res.ok)throw res.status}
+      store.toast('Ulasan dihapus.')}catch(e){store.toast(e===401||e===403?'Ditolak Firebase: periksa Rules database.':'Gagal menghapus ulasan.')}};
+  return {list:[...list].sort((a,b)=>b.at-a.at),add,del,did,mode};
+}
+function Stars({v,set,size}){return html`<span class="stars" role=${set?'radiogroup':'img'} aria-label=${'Rating '+v+' dari 5'}>${[1,2,3,4,5].map(n=>set?html`<button type="button" key=${n} class=${n<=v?'on':''} aria-label=${n+' bintang'} onClick=${()=>set(n)} style=${{fontSize:size||'22px'}}>★</button>`:html`<i key=${n} class=${n<=Math.round(v)?'on':''} style=${{fontSize:size||'16px'}}>★</i>`)}</span>`}
+function Reviews({g,store}){
+  const rv=useReviews(g.id,store),[name,setName]=useState(()=>lsGet('rname','')),[rate,setRate]=useState(0),[txt,setTxt]=useState(''),[err,setErr]=useState(''),[busy,setBusy]=useState(false);
+  const mine=rv.list.find(r=>r.dev===rv.did);
+  const avg=rv.list.length?rv.list.reduce((a,r)=>a+r.rating,0)/rv.list.length:0;
+  const submit=async e=>{e.preventDefault();setErr('');
+    if(!rate)return setErr('Pilih jumlah bintang dulu.');
+    if(txt.trim().length<3)return setErr('Tulis ulasan minimal 3 karakter.');
+    setBusy(true);const ok=await rv.add({name:name.trim().slice(0,30)||'Anonim',rating:rate,text:txt.trim().slice(0,500)});setBusy(false);
+    if(ok){lsSet('rname',name.trim());setRate(0);setTxt('');store.toast('Ulasan terkirim.')}};
+  return html`<div><div class="sec"><h2>Ulasan</h2>${rv.list.length>0&&html`<small><${Stars} v=${avg} size="15px"/> ${avg.toFixed(1)} · ${rv.list.length} ulasan</small>`}</div>
+    <div class="panel">
+      ${mine?html`<p class="muted" style=${{margin:0}}>Kamu sudah memberi ulasan untuk game ini. Hapus ulasanmu di bawah jika ingin menulis ulang.</p>`
+      :html`<form class="form" onSubmit=${submit}>
+        <label>Nama (opsional)<input id="rv-name" type="text" maxlength="30" autocomplete="off" value=${name} onInput=${e=>setName(e.target.value)}/></label>
+        <div><div class="muted" style=${{fontSize:'13px',marginBottom:'4px'}}>Rating</div><${Stars} v=${rate} set=${setRate}/></div>
+        <label class="full">Ulasan<textarea id="rv-text" rows="3" maxlength="500" value=${txt} onInput=${e=>setTxt(e.target.value)}></textarea></label>
+        ${err&&html`<div class="full" style=${{color:'var(--bad)'}}>${err}</div>`}
+        <div class="full"><button class="btn pri" type="submit" disabled=${busy}>Kirim ulasan</button></div>
+      </form>`}
+    </div>
+    ${rv.list.length?html`<div class="rvlist">${rv.list.map(r=>html`<div class="rv-item" key=${r.id}>
+      <div style=${{display:'flex',justifyContent:'space-between',gap:'10px',alignItems:'center',flexWrap:'wrap'}}>
+        <span><b>${r.name||'Anonim'}</b> <${Stars} v=${r.rating} size="14px"/></span>
+        <span class="muted" style=${{fontSize:'12px'}}>${fmtDate(r.at)}</span></div>
+      <p style=${{margin:'6px 0 0',whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>${r.text}</p>
+      ${(store.isAdmin||r.dev===rv.did)&&html`<button type="button" class="btn sm danger" style=${{marginTop:'8px'}} onClick=${()=>{if(window.confirm('Hapus ulasan ini?'))rv.del(r.id)}}>Hapus</button>`}
+    </div>`)}</div>`:html`<div class="empty" style=${{marginTop:'12px'}}>Belum ada ulasan. Jadilah yang pertama.</div>`}
+    ${rv.mode==='local'&&html`<small class="muted" style=${{display:'block',marginTop:'8px'}}>Ulasan saat ini hanya tersimpan di browser ini.</small>`}
+  </div>`}
 function Detail({g,games,store,dm,go}){
   const similar=useMemo(()=>games.filter(x=>x.id!==g.id).map(x=>({x,s:x.cats.filter(c=>g.cats.includes(c)).length+(x.kind===g.kind?.5:0)})).filter(o=>o.s>0).sort((a,b)=>b.s-a.s).slice(0,5).map(o=>o.x),[g,games]);
   const on=!!store.bm[g.id];
@@ -602,6 +669,7 @@ function Detail({g,games,store,dm,go}){
     <${DownloadBox} g=${g} store=${store} dm=${dm}/>
     <div class="sec"><h2>Panduan memasang</h2></div>
     <div class="panel"><${Guide} g=${g}/></div>
+    <${Reviews} g=${g} store=${store}/>
     ${similar.length>0&&html`<div class="sec"><h2>Game serupa</h2></div><div class="row">${similar.map(x=>html`<${Card} key=${x.id} g=${x} store=${store} go=${go}/>`)}</div>`}
   </div>`;
 }
@@ -778,8 +846,8 @@ function useStore(){
       const seen=lsGet('seen',null);lsSet('seen',cur);if(!seen)return;
       const ch=Object.keys(cur).filter(id=>seen[id]!==cur[id]).map(id=>o[id].title);
       if(!ch.length)return;
-      const txt=ch.length<=2?ch.join(', '):ch.slice(0,2).join(', ')+' +'+(ch.length-2)+' lainnya';
-      toast('games.json diperbarui: '+txt);push('Katalog diperbarui',txt+(ch.length===1?' baru ditambahkan atau diubah.':' baru ditambahkan atau diubah.'))}).catch(()=>{});
+      const txt=ch.length===1?ch[0]+' diperbarui':ch.length+' game diperbarui';
+      toast(txt);push('PS Game Web',txt)}).catch(()=>{});
     try{navigator.serviceWorker&&navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
     check();const iv=setInterval(check,60000),vis=()=>{if(!document.hidden)check()};
     document.addEventListener('visibilitychange',vis);addEventListener('focus',vis);
