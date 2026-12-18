@@ -736,6 +736,33 @@ function Admin({games,store,all}){
   const visitors=useVisitors(store,true);
   const [f,setF]=useState(emptyForm),[edit,setEdit]=useState(null),[err,setErr]=useState('');
   const set=(k,v)=>setF(x=>({...x,[k]:v}));
+  const [devHint,setDevHint]=useState('');
+  const autoDev=!f.dev||f.devAuto,autoGenre=f.genreAuto===true||(f.genreAuto===undefined&&!edit);
+  const mapGenre=n=>{n=(n||'').toLowerCase();
+    if(/racing/.test(n))return 'Racing';if(/fighting|beat .?em/.test(n))return 'Fighting';if(/role-playing|rpg/.test(n))return 'RPG';
+    if(/horror/.test(n))return 'Horror';if(/sport|football|soccer|basketball/.test(n))return 'Sports';if(/open.world|sandbox/.test(n))return 'Open World';
+    if(/multiplayer/.test(n))return 'Multiplayer';if(/adventure/.test(n))return 'Adventure';if(/action|shooter|platform|stealth|hack and slash|survival/.test(n))return 'Action';return null};
+  useEffect(()=>{const t=f.title.trim();setDevHint('');
+    if(t.length<3||(!autoDev&&!autoGenre))return;
+    const ac=new AbortController(),W='https://www.wikidata.org/w/api.php?format=json&origin=*&';
+    const h=setTimeout(async()=>{try{
+      const j=async u=>(await fetch(W+u,{signal:ac.signal})).json();
+      const r=await j('action=wbsearchentities&type=item&language=en&limit=8&search='+encodeURIComponent(t));
+      const hit=(r.search||[]).find(x=>/video game/i.test(x.description||''));if(!hit)return;
+      const e=await j('action=wbgetentities&props=claims&ids='+hit.id),cl=(e.entities[hit.id]||{}).claims||{};
+      const qs=k=>[...new Set((cl[k]||[]).map(c=>c.mainsnak&&c.mainsnak.datavalue&&c.mainsnak.datavalue.value&&c.mainsnak.datavalue.value.id).filter(Boolean))];
+      const dq=qs('P178'),gq=qs('P136'),all=[...dq,...gq];if(!all.length)return;
+      const l=await j('action=wbgetentities&props=labels&languages=en&ids='+all.join('|'));
+      const lab=id=>l.entities[id]&&l.entities[id].labels&&l.entities[id].labels.en&&l.entities[id].labels.en.value;
+      const names=dq.map(lab).filter(Boolean),gens=[...new Set(gq.map(lab).map(mapGenre).filter(Boolean))];
+      const got=[];
+      setF(x=>{let n=x;
+        if(names.length&&(!x.dev||x.devAuto)){n={...n,dev:names.join(', '),devAuto:true};got.push('pengembang')}
+        if(gens.length&&(x.genreAuto===true||(x.genreAuto===undefined&&!edit))){n={...n,genre:gens[0],cats:gens.slice(1),genreAuto:true};got.push('genre')}
+        return n});
+      setDevHint('Pengembang dan genre bisa terisi otomatis dari Wikidata. Bisa diubah.')
+    }catch(x){}},700);
+    return()=>{clearTimeout(h);ac.abort()}},[f.title,f.platform]);
   const pickCover=async e=>{const file=e.target.files&&e.target.files[0];e.target.value='';if(!file)return;setErr('');
     try{set('cover',await resizeCover(file))}catch(x){setErr(x.message||'Gagal membaca gambar.')}};
   const pickShots=async e=>{const list=[...(e.target.files||[])];e.target.value='';if(!list.length)return;setErr('');
@@ -780,8 +807,8 @@ function Admin({games,store,all}){
     <form class="panel form" onSubmit=${submit}>
       <label>Judul<input id="a-title" type="text" value=${f.title} onInput=${e=>set('title',e.target.value)}/></label>
       <label>Platform<select id="a-platform" value=${f.platform} onChange=${e=>set('platform',e.target.value)}><option>PS4</option><option>PS5</option><option>PS4/PS5</option></select></label>
-      <label>Genre utama<select id="a-genre" value=${f.genre} onChange=${e=>set('genre',e.target.value)}>${GENRES.map(x=>html`<option key=${x} value=${x}>${GENRE_LABEL[x]||x}</option>`)}</select></label>
-      <label>Pengembang<input id="a-dev" type="text" value=${f.dev} onInput=${e=>set('dev',e.target.value)}/></label>
+      <label>Genre utama<select id="a-genre" value=${f.genre} onChange=${e=>setF(x=>({...x,genre:e.target.value,genreAuto:false}))}>${GENRES.map(x=>html`<option key=${x} value=${x}>${GENRE_LABEL[x]||x}</option>`)}</select></label>
+      <label>Pengembang${devHint&&html` <small class="muted">· ${devHint}</small>`}<input id="a-dev" type="text" placeholder="Terisi otomatis dari judul game" value=${f.dev} onInput=${e=>setF(x=>({...x,dev:e.target.value,devAuto:false}))}/></label>
       <div class="full"><div class="muted" style=${{fontSize:'13px',marginBottom:'6px'}}>Kategori tambahan</div><div class="chips">${GENRES.filter(x=>x!==f.genre).map(x=>html`<button type="button" key=${x} class=${'chip'+(f.cats.includes(x)?' on':'')} onClick=${()=>set('cats',f.cats.includes(x)?f.cats.filter(c=>c!==x):[...f.cats,x])}>${GENRE_LABEL[x]||x}</button>`)}</div></div>
       <label class="full">Deskripsi singkat<textarea id="a-desc" rows="2" value=${f.desc} onInput=${e=>set('desc',e.target.value)}></textarea></label>
       <label class="full">Deskripsi lengkap<textarea id="a-long" rows="3" value=${f.long} onInput=${e=>set('long',e.target.value)}></textarea></label>
