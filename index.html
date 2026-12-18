@@ -660,7 +660,7 @@ function Detail({g,games,store,dm,go}){
         </div>
         <dl class="specs">
           <div><dt>Pengembang</dt><dd>${g.dev||'—'}</dd></div>
-          ${g.cusa&&html`<div><dt>Kode CUSA</dt><dd style=${{fontFamily:'ui-monospace,Menlo,monospace',letterSpacing:'.04em',userSelect:'all'}}>${g.cusa}</dd></div>`}
+          ${g.cusa&&html`<div><dt>Kode</dt><dd style=${{fontFamily:'ui-monospace,Menlo,monospace',letterSpacing:'.04em',userSelect:'all'}}>${g.cusa}</dd></div>`}
           <div><dt>Ukuran file</dt><dd class="mono">${fmtSize(g.sizeMB)}</dd></div>
           <div><dt>Format</dt><dd class="mono">${(g.formats||[]).join(' · ')||'—'}</dd></div>
           <div><dt>Region</dt><dd>${(g.region||[]).join(', ')}</dd></div>
@@ -746,7 +746,7 @@ function Admin({games,store,all}){
     if(f.srcUrl&&!/^https:\/\//.test(f.srcUrl))return setErr('URL sumber harus diawali https://');
     if(!files.length||files.some(x=>!/^(https:\/\/|uji\/)/.test(x.url||'')))return setErr('Isi minimal satu berkas unduhan dengan URL yang diawali https://');
     const cusa=f.cusa.trim().toUpperCase();
-    if(cusa&&!/^CUSA\d{5}$/.test(cusa))return setErr('Kode CUSA harus berformat CUSA diikuti 5 angka. Contoh: CUSA12345');
+    if(cusa&&!/^(CUSA|PPSA)\d{5}$/.test(cusa))return setErr('Kode harus berformat CUSA (PS4) atau PPSA (PS5) diikuti 5 angka. Contoh: CUSA12345 atau PPSA01234');
     if(!f.license.trim())return setErr('Isi lisensi atau izin distribusi. Hanya konten legal yang boleh dipublikasikan.');
     const id=edit||slug(f.title)||('game-'+Date.now());
     if(!edit&&all.some(x=>x.id===id))return setErr('Judul ini sudah ada.');
@@ -766,7 +766,7 @@ function Admin({games,store,all}){
       <label>Platform<select id="a-platform" value=${f.platform} onChange=${e=>set('platform',e.target.value)}><option>PS4</option><option>PS5</option><option>PS4/PS5</option></select></label>
       <label>Genre utama<select id="a-genre" value=${f.genre} onChange=${e=>set('genre',e.target.value)}>${GENRES.map(x=>html`<option key=${x} value=${x}>${GENRE_LABEL[x]||x}</option>`)}</select></label>
       <label>Pengembang<input id="a-dev" type="text" value=${f.dev} onInput=${e=>set('dev',e.target.value)}/></label>
-      <label>Kode CUSA<input id="a-cusa" type="text" placeholder="contoh: CUSA12345" value=${f.cusa} onInput=${e=>set('cusa',e.target.value.toUpperCase())}/></label>
+      <label>${f.platform==='PS5'?'Kode PPSA (PS5, boleh dikosongkan)':'Kode CUSA (PS4, boleh dikosongkan)'}<input id="a-cusa" type="text" placeholder=${f.platform==='PS5'?'contoh: PPSA01234':'contoh: CUSA12345'} value=${f.cusa} onInput=${e=>set('cusa',e.target.value.toUpperCase())}/></label>
       <div class="full"><div class="muted" style=${{fontSize:'13px',marginBottom:'6px'}}>Kategori tambahan</div><div class="chips">${GENRES.filter(x=>x!==f.genre).map(x=>html`<button type="button" key=${x} class=${'chip'+(f.cats.includes(x)?' on':'')} onClick=${()=>set('cats',f.cats.includes(x)?f.cats.filter(c=>c!==x):[...f.cats,x])}>${GENRE_LABEL[x]||x}</button>`)}</div></div>
       <label class="full">Deskripsi singkat<textarea id="a-desc" rows="2" value=${f.desc} onInput=${e=>set('desc',e.target.value)}></textarea></label>
       <label class="full">Deskripsi lengkap<textarea id="a-long" rows="3" value=${f.long} onInput=${e=>set('long',e.target.value)}></textarea></label>
