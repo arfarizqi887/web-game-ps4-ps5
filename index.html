@@ -591,8 +591,6 @@ function Detail({g,games,store,dm,go}){
           <div><dt>Bahasa</dt><dd>${(g.lang||[]).join(', ')}</dd></div>
           <div><dt>Lisensi</dt><dd>${g.source.license}</dd></div>
           <div><dt>Platform</dt><dd>${g.platform}</dd></div>
-          <div><dt>Kompatibilitas</dt><dd>${g.compat?.status||'—'}</dd></div>
-          <div><dt>Catatan</dt><dd>${g.compat?.note||'—'}</dd></div>
         </dl>
         <h3 style=${{margin:'22px 0 8px'}}>Tentang</h3><p style=${{maxWidth:'70ch'}}>${g.long||g.desc}</p>
       </div>
@@ -699,8 +697,6 @@ function Admin({games,store,all}){
       <label>Region (pisahkan koma)<input id="a-region" type="text" value=${f.region} onInput=${e=>set('region',e.target.value)}/></label>
       <label>Bahasa<input id="a-lang" type="text" value=${f.lang} onInput=${e=>set('lang',e.target.value)}/></label>
       <label>Format (PKG, ZIP…)<input id="a-formats" type="text" value=${f.formats} onInput=${e=>set('formats',e.target.value)}/></label>
-      <label>Kompatibilitas PS5<select id="a-status" value=${f.status} onChange=${e=>set('status',e.target.value)}>${['Ya','Ya (via kompatibilitas mundur)','Tidak','Belum diuji'].map(x=>html`<option key=${x}>${x}</option>`)}</select></label>
-      <label>Catatan<input id="a-note" type="text" value=${f.note} onInput=${e=>set('note',e.target.value)}/></label>
       <label>Nama sumber<input id="a-srcname" type="text" value=${f.srcName} onInput=${e=>set('srcName',e.target.value)}/></label>
       <label>URL sumber (https)<input id="a-srcurl" type="url" value=${f.srcUrl} onInput=${e=>set('srcUrl',e.target.value)}/></label>
       <label>Lisensi / izin distribusi<input id="a-license" type="text" value=${f.license} onInput=${e=>set('license',e.target.value)}/></label>
