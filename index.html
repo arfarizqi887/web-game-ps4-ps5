@@ -278,7 +278,7 @@ const fmtSize=mb=>{if(mb==null||mb==='')return 'Sesuai rilis';const g=mb/1024;re
 const parseSize=t=>{t=String(t??'').trim().replace(',','.');if(!t)return null;const m=t.match(/^(\d+(?:\.\d+)?)\s*(kb|mb|gb|tb)?$/i);if(!m)return undefined;
   const n=Number(m[1]),u=(m[2]||'gb').toLowerCase();return Math.round(n*({kb:1/1024,mb:1,gb:1024,tb:1048576}[u])*100)/100};
 const sizeText=mb=>mb==null||mb===''?'':(+(mb/1024).toFixed(3))+' GB';
-const blankFile=()=>({label:'',format:'',url:'',managed:false,size:''});
+const blankFile=()=>({code:'',label:'',format:'',url:'',managed:false,size:''});
 const fmtBytes=b=>b<1048576?`${(b/1024).toFixed(0)} KB`:b<1073741824?`${(b/1048576).toFixed(1)} MB`:`${(b/1073741824).toFixed(2)} GB`;
 const fmtDate=t=>new Date(t).toLocaleString('id-ID',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
 const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,60);
@@ -482,7 +482,7 @@ function DownloadBox({g,store,dm}){
   return html`<div class="panel"><h3 style=${{marginBottom:'6px'}}>Unduh</h3>
     <p class="muted" style=${{margin:'0 0 8px',fontSize:'14px'}}>Sumber: ${g.source.url?html`<a href=${g.source.url} target="_blank" rel="noopener">${g.source.name}</a>`:g.source.name} · Lisensi: ${g.source.license}</p>
     ${g.files.map((f,i)=>html`<div class="file" key=${i}>
-      <div><strong>${g.cusa?g.cusa+' · ':''}${f.label}</strong><div style=${{display:'flex',gap:'6px',marginTop:'4px',flexWrap:'wrap'}}>
+      <div><strong>${(f.code||g.cusa)?(f.code||g.cusa)+' · ':''}${f.label}</strong><div style=${{display:'flex',gap:'6px',marginTop:'4px',flexWrap:'wrap'}}>
         <span class="pill mute">${f.format||'—'}</span><span class="pill mute">${fmtSize(f.sizeMB??g.sizeMB)}</span>
         <span class=${'pill '+(f.managed?'ok':'mute')}>${f.managed?'Unduhan terkelola, bisa jeda/lanjut':'Dibuka di tab baru'}</span></div></div>
       <div style=${{display:'flex',gap:'8px',flexWrap:'wrap'}}>
@@ -751,22 +751,23 @@ function Admin({games,store,all}){
   const totalDl=Object.values(store.dl).reduce((a,b)=>a+b,0);
   if(!store.isAdmin)return html`<div class="empty"><p>Dashboard admin hanya untuk admin.</p>${isPaired()&&html`<a class="btn pri" href="#akun">Masuk admin</a>`}</div>`;
   const load=g=>{setEdit(g.id);setF({title:g.title,platform:g.platform||'PS5',genre:g.genre,cats:g.cats.filter(c=>c!==g.genre),desc:g.desc,long:g.long||'',sizeMB:sizeText(g.sizeMB),region:(g.region||[]).join(', '),lang:(g.lang||[]).join(', '),formats:(g.formats||[]).join(', '),status:g.compat?.status||'Ya',note:g.compat?.note||'',dev:g.dev||'',cusa:g.cusa||'',srcName:g.source.name,srcUrl:g.source.url,license:g.source.license,trailer:g.trailer||'',kind:g.kind||'game',cover:g.cover||'',shots:g.shots||[],
-    files:(g.files&&g.files.length?g.files:[{}]).map(x=>({label:x.label||'',format:x.format||'',url:x.url||'',managed:!!x.managed,size:sizeText(x.sizeMB)}))});window.scrollTo({top:0,behavior:'smooth'})};
+    files:(g.files&&g.files.length?g.files:[{}]).map(x=>({code:x.code||g.cusa||'',label:x.label||'',format:x.format||'',url:x.url||'',managed:!!x.managed,size:sizeText(x.sizeMB)}))});window.scrollTo({top:0,behavior:'smooth'})};
   const submit=async e=>{e.preventDefault();setErr('');
     const mainSize=parseSize(f.sizeMB);if(mainSize===undefined)return setErr('Ukuran game tidak valid. Contoh: 12.5 atau 800 MB (tanpa satuan dianggap GB).');
     let bad='';const files=f.files.filter(x=>x.label.trim()||x.url.trim()).map(x=>{const sz=parseSize(x.size);if(sz===undefined)bad=x.label||x.url;
-      const o={label:x.label.trim(),format:x.format.trim(),url:x.url.trim(),managed:!!x.managed};if(sz!=null)o.sizeMB=sz;return o});
+      const o={code:(x.code||'').trim().toUpperCase(),label:x.label.trim(),format:x.format.trim(),url:x.url.trim(),managed:!!x.managed};if(sz!=null)o.sizeMB=sz;return o});
     if(bad)return setErr('Ukuran berkas "'+bad+'" tidak valid. Contoh: 12.5 atau 800 MB (tanpa satuan dianggap GB).');
     if(!f.title.trim()||!f.desc.trim())return setErr('Judul dan deskripsi wajib diisi.');
     if(f.srcUrl&&!/^https:\/\//.test(f.srcUrl))return setErr('URL sumber harus diawali https://');
     if(!files.length||files.some(x=>!/^(https:\/\/|uji\/)/.test(x.url||'')))return setErr('Isi minimal satu berkas unduhan dengan URL yang diawali https://');
-    const cusa=f.cusa.trim().toUpperCase();
-    if(cusa&&!/^(CUSA|PPSA)\d{5}$/.test(cusa))return setErr('Kode harus berformat CUSA (PS4) atau PPSA (PS5) diikuti 5 angka. Contoh: CUSA12345 atau PPSA01234');
+    const badCode=files.find(x=>x.code&&!/^(CUSA|PPSA)\d{5}$/.test(x.code));
+    if(badCode)return setErr('Kode "'+badCode.code+'" tidak valid. Format: CUSA atau PPSA diikuti 5 angka. Contoh: CUSA12345 atau PPSA01234');
+    files.forEach(x=>{if(!x.code)delete x.code});
     if(!f.license.trim())return setErr('Isi lisensi atau izin distribusi. Hanya konten legal yang boleh dipublikasikan.');
     const id=edit||slug(f.title)||('game-'+Date.now());
     if(!edit&&all.some(x=>x.id===id))return setErr('Judul ini sudah ada.');
     const split=s=>s.split(',').map(x=>x.trim()).filter(Boolean);
-    const g={id,title:f.title.trim(),kind:f.kind,platform:f.platform,dev:f.dev,cusa:cusa||undefined,genre:f.genre,cats:[...new Set([f.genre,...f.cats])],desc:f.desc.trim(),long:f.long.trim()||f.desc.trim(),
+    const g={id,title:f.title.trim(),kind:f.kind,platform:f.platform,dev:f.dev,genre:f.genre,cats:[...new Set([f.genre,...f.cats])],desc:f.desc.trim(),long:f.long.trim()||f.desc.trim(),
       sizeMB:mainSize,region:split(f.region),lang:split(f.lang),formats:split(f.formats),compat:{status:f.status,note:f.note},
       source:{name:f.srcName||f.srcUrl,url:f.srcUrl,license:f.license},files,trailer:f.trailer||null,cover:f.cover||null,shots:f.shots,hidden:false,addedAt:Date.now()};
     if(JSON.stringify(g).length>235000)return setErr('Data terlalu besar. Kurangi jumlah tangkapan layar atau hapus cover.');
@@ -781,7 +782,6 @@ function Admin({games,store,all}){
       <label>Platform<select id="a-platform" value=${f.platform} onChange=${e=>set('platform',e.target.value)}><option>PS4</option><option>PS5</option><option>PS4/PS5</option></select></label>
       <label>Genre utama<select id="a-genre" value=${f.genre} onChange=${e=>set('genre',e.target.value)}>${GENRES.map(x=>html`<option key=${x} value=${x}>${GENRE_LABEL[x]||x}</option>`)}</select></label>
       <label>Pengembang<input id="a-dev" type="text" value=${f.dev} onInput=${e=>set('dev',e.target.value)}/></label>
-      <label>${f.platform==='PS5'?'Kode PPSA (PS5, boleh dikosongkan)':'Kode CUSA (PS4, boleh dikosongkan)'}<input id="a-cusa" type="text" placeholder=${f.platform==='PS5'?'contoh: PPSA01234':'contoh: CUSA12345'} value=${f.cusa} onInput=${e=>set('cusa',e.target.value.toUpperCase())}/></label>
       <div class="full"><div class="muted" style=${{fontSize:'13px',marginBottom:'6px'}}>Kategori tambahan</div><div class="chips">${GENRES.filter(x=>x!==f.genre).map(x=>html`<button type="button" key=${x} class=${'chip'+(f.cats.includes(x)?' on':'')} onClick=${()=>set('cats',f.cats.includes(x)?f.cats.filter(c=>c!==x):[...f.cats,x])}>${GENRE_LABEL[x]||x}</button>`)}</div></div>
       <label class="full">Deskripsi singkat<textarea id="a-desc" rows="2" value=${f.desc} onInput=${e=>set('desc',e.target.value)}></textarea></label>
       <label class="full">Deskripsi lengkap<textarea id="a-long" rows="3" value=${f.long} onInput=${e=>set('long',e.target.value)}></textarea></label>
@@ -810,6 +810,7 @@ function Admin({games,store,all}){
       <div class="full"><div class="muted" style=${{fontSize:'13px',marginBottom:'6px'}}>Berkas unduhan (${f.files.length})</div>
         <div style=${{display:'grid',gap:'10px'}}>${f.files.map((x,i)=>html`<div class="panel" key=${i} style=${{padding:'12px',display:'grid',gap:'10px'}}>
           <div class="form">
+            <label>Kode (CUSA atau PPSA)<input type="text" id=${'f'+i+'-code'} placeholder="CUSA12345 atau PPSA01234" value=${x.code||''} onInput=${e=>setFile(i,'code',e.target.value.toUpperCase())}/></label>
             <label>Label<input type="text" id=${'f'+i+'-label'} value=${x.label} onInput=${e=>setFile(i,'label',e.target.value)}/></label>
             <label>Format (PKG, ZIP…)<input type="text" id=${'f'+i+'-format'} value=${x.format} onInput=${e=>setFile(i,'format',e.target.value)}/></label>
             <label>URL (https)<input type="text" id=${'f'+i+'-url'} value=${x.url} onInput=${e=>setFile(i,'url',e.target.value)}/></label>
