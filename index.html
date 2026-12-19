@@ -102,8 +102,9 @@ select:focus,input:focus,textarea:focus{border-color:var(--neon);outline:none;bo
 .detail .big svg{display:block;width:100%;height:100%}
 .cov img,.big img,.art img{display:block;width:100%;height:100%;object-fit:cover}
 .detail h1{font-size:clamp(26px,4vw,42px);line-height:1.08;margin:10px 0}
-.specs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:18px 0}
-.specs div{background:var(--surface);padding:11px 14px;min-width:0}
+.specs{display:flex;flex-wrap:wrap;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:18px 0}
+.specs div{background:var(--surface);padding:11px 14px;min-width:0;flex:1 1 170px}
+.specs div.wide{flex:1 1 100%}
 .specs dt{font:500 11px var(--font-m);color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
 .specs dd{margin:3px 0 0;overflow-wrap:anywhere}
 .shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
@@ -585,6 +586,7 @@ function useVisitors(store,watch){
   const [n,setN]=useState(null),db=store.db;
   useEffect(()=>{const id=deviceId(),now=Date.now(),first=lsGet('vfirst',0)||now;lsSet('vfirst',first);
     const rec={first,last:now,...devInfo()};
+    if(now-lsGet('vlast',0)<432e5)return;lsSet('vlast',now);
     try{if(db)db.doc('visitors/'+id).set(rec).catch(()=>{});
       else if(REVIEWS_DB)fetch(REVIEWS_DB+'/visitors/'+id+'.json',{method:'PUT',body:JSON.stringify(rec)}).catch(()=>{})}catch(e){}},[!!db]);
   useEffect(()=>{if(!watch)return;let stop=false,un;
@@ -622,20 +624,23 @@ function useReviews(gid,store){
 }
 function Stars({v,set,size}){return html`<span class="stars" role=${set?'radiogroup':'img'} aria-label=${'Rating '+v+' dari 5'}>${[1,2,3,4,5].map(n=>set?html`<button type="button" key=${n} class=${n<=v?'on':''} aria-label=${n+' bintang'} onClick=${()=>set(n)} style=${{fontSize:size||'22px'}}>★</button>`:html`<i key=${n} class=${n<=Math.round(v)?'on':''} style=${{fontSize:size||'16px'}}>★</i>`)}</span>`}
 function Reviews({g,store}){
-  const rv=useReviews(g.id,store),[name,setName]=useState(()=>lsGet('rname','')),[rate,setRate]=useState(0),[txt,setTxt]=useState(''),[err,setErr]=useState(''),[busy,setBusy]=useState(false);
+  const rv=useReviews(g.id,store),[hp,setHp]=useState(''),[name,setName]=useState(()=>lsGet('rname','')),[rate,setRate]=useState(0),[txt,setTxt]=useState(''),[err,setErr]=useState(''),[busy,setBusy]=useState(false);
   const mine=rv.list.find(r=>r.dev===rv.did);
   const avg=rv.list.length?rv.list.reduce((a,r)=>a+r.rating,0)/rv.list.length:0;
   const submit=async e=>{e.preventDefault();setErr('');
+    if(hp)return;
+    const wait=60000-(Date.now()-lsGet('lastrev',0));if(wait>0)return setErr('Tunggu '+Math.ceil(wait/1000)+' detik sebelum mengirim ulasan lagi.');
     if(!rate)return setErr('Pilih jumlah bintang dulu.');
     if(txt.trim().length<3)return setErr('Tulis ulasan minimal 3 karakter.');
     setBusy(true);const ok=await rv.add({name:name.trim().slice(0,30)||'Anonim',rating:rate,text:txt.trim().slice(0,500)});setBusy(false);
-    if(ok){lsSet('rname',name.trim());setRate(0);setTxt('');store.toast('Ulasan terkirim.')}};
+    if(ok){lsSet('lastrev',Date.now());lsSet('rname',name.trim());setRate(0);setTxt('');store.toast('Ulasan terkirim.')}};
   return html`<div><div class="sec"><h2>Ulasan</h2>${rv.list.length>0&&html`<small><${Stars} v=${avg} size="15px"/> ${avg.toFixed(1)} · ${rv.list.length} ulasan</small>`}</div>
     <div class="panel">
       ${mine?html`<p class="muted" style=${{margin:0}}>Kamu sudah memberi ulasan untuk game ini. Hapus ulasanmu di bawah jika ingin menulis ulang.</p>`
       :html`<form class="form" onSubmit=${submit}>
         <label>Nama (opsional)<input id="rv-name" type="text" maxlength="30" autocomplete="off" value=${name} onInput=${e=>setName(e.target.value)}/></label>
         <div><div class="muted" style=${{fontSize:'13px',marginBottom:'4px'}}>Rating</div><${Stars} v=${rate} set=${setRate}/></div>
+        <input type="text" tabindex="-1" autocomplete="off" aria-hidden="true" value=${hp} onInput=${e=>setHp(e.target.value)} style=${{position:'absolute',left:'-9999px',width:'1px',height:'1px',opacity:0}}/>
         <label class="full">Ulasan<textarea id="rv-text" rows="3" maxlength="500" value=${txt} onInput=${e=>setTxt(e.target.value)}></textarea></label>
         ${err&&html`<div class="full" style=${{color:'var(--bad)'}}>${err}</div>`}
         <div class="full"><button class="btn pri" type="submit" disabled=${busy}>Kirim ulasan</button></div>
@@ -681,6 +686,7 @@ function Detail({g,games,store,dm,go}){
           <div><dt>Bahasa</dt><dd>${(g.lang||[]).join(', ')}</dd></div>
           <div><dt>Lisensi</dt><dd>${g.source.license}</dd></div>
           <div><dt>Platform</dt><dd>${g.platform}</dd></div>
+          ${g.compat?.note&&html`<div class="wide"><dt>Catatan</dt><dd>${g.compat.note}</dd></div>`}
         </dl>
         <h3 style=${{margin:'22px 0 8px'}}>Tentang</h3><${More} text=${g.long||g.desc}/>
       </div>
@@ -737,30 +743,37 @@ function Admin({games,store,all}){
   const [f,setF]=useState(emptyForm),[edit,setEdit]=useState(null),[err,setErr]=useState('');
   const set=(k,v)=>setF(x=>({...x,[k]:v}));
   const [devHint,setDevHint]=useState('');
-  const autoDev=!f.dev||f.devAuto,autoGenre=f.genreAuto===true||(f.genreAuto===undefined&&!edit);
+  const autoDesc=(!f.desc&&!f.long)||f.descAuto===true,autoDev=!f.dev||f.devAuto,autoGenre=f.genreAuto===true||(f.genreAuto===undefined&&!edit);
   const mapGenre=n=>{n=(n||'').toLowerCase();
     if(/racing/.test(n))return 'Racing';if(/fighting|beat .?em/.test(n))return 'Fighting';if(/role-playing|rpg/.test(n))return 'RPG';
     if(/horror/.test(n))return 'Horror';if(/sport|football|soccer|basketball/.test(n))return 'Sports';if(/open.world|sandbox/.test(n))return 'Open World';
     if(/multiplayer/.test(n))return 'Multiplayer';if(/adventure/.test(n))return 'Adventure';if(/action|shooter|platform|stealth|hack and slash|survival/.test(n))return 'Action';return null};
   useEffect(()=>{const t=f.title.trim();setDevHint('');
-    if(t.length<3||(!autoDev&&!autoGenre))return;
+    if(t.length<3||(!autoDev&&!autoGenre&&!autoDesc))return;
     const ac=new AbortController(),W='https://www.wikidata.org/w/api.php?format=json&origin=*&';
     const h=setTimeout(async()=>{try{
       const j=async u=>(await fetch(W+u,{signal:ac.signal})).json();
       const r=await j('action=wbsearchentities&type=item&language=en&limit=8&search='+encodeURIComponent(t));
       const hit=(r.search||[]).find(x=>/video game/i.test(x.description||''));if(!hit)return;
-      const e=await j('action=wbgetentities&props=claims&ids='+hit.id),cl=(e.entities[hit.id]||{}).claims||{};
+      const e=await j('action=wbgetentities&props=claims|sitelinks&ids='+hit.id),ent=e.entities[hit.id]||{},cl=ent.claims||{},sl=ent.sitelinks||{};
       const qs=k=>[...new Set((cl[k]||[]).map(c=>c.mainsnak&&c.mainsnak.datavalue&&c.mainsnak.datavalue.value&&c.mainsnak.datavalue.value.id).filter(Boolean))];
-      const dq=qs('P178'),gq=qs('P136'),all=[...dq,...gq];if(!all.length)return;
-      const l=await j('action=wbgetentities&props=labels&languages=en&ids='+all.join('|'));
+      const dq=qs('P178'),gq=qs('P136'),all=[...dq,...gq];
+      const l=all.length?await j('action=wbgetentities&props=labels&languages=en&ids='+all.join('|')):{entities:{}};
+      let dShort='',dLong='';
+      if(autoDesc){const lang=sl.idwiki?'id':sl.enwiki?'en':'',ttl=lang&&sl[lang+'wiki'].title;
+        if(ttl){const wr=await (await fetch('https://'+lang+'.wikipedia.org/w/api.php?action=query&prop=extracts&exintro=1&explaintext=1&redirects=1&format=json&origin=*&titles='+encodeURIComponent(ttl),{signal:ac.signal})).json();
+          const pg=Object.values((wr.query||{}).pages||{})[0],tx=((pg&&pg.extract)||'').replace(/\[\d+\]/g,'').replace(/\s*\n+\s*/g,'\n').trim();
+          if(tx){const sents=tx.replace(/\n/g,' ').match(/[^.!?]+[.!?]+(\s|$)/g)||[tx];let sh='';for(const z of sents){if((sh+z).length>220&&sh)break;sh+=z}
+            dShort=sh.trim().slice(0,260);dLong=tx.length>1500?tx.slice(0,1500).replace(/\s+\S*$/,'')+'…':tx}}}
       const lab=id=>l.entities[id]&&l.entities[id].labels&&l.entities[id].labels.en&&l.entities[id].labels.en.value;
       const names=dq.map(lab).filter(Boolean),gens=[...new Set(gq.map(lab).map(mapGenre).filter(Boolean))];
       const got=[];
       setF(x=>{let n=x;
         if(names.length&&(!x.dev||x.devAuto)){n={...n,dev:names.join(', '),devAuto:true};got.push('pengembang')}
         if(gens.length&&(x.genreAuto===true||(x.genreAuto===undefined&&!edit))){n={...n,genre:gens[0],cats:gens.slice(1),genreAuto:true};got.push('genre')}
+        if(dShort&&autoDesc){n={...n,desc:dShort,long:dLong,descAuto:true};got.push('deskripsi')}
         return n});
-      setDevHint('Pengembang dan genre bisa terisi otomatis dari Wikidata. Bisa diubah.')
+      setDevHint('Pengembang, genre, dan deskripsi bisa terisi otomatis dari Wikidata/Wikipedia. Bisa diubah.')
     }catch(x){}},700);
     return()=>{clearTimeout(h);ac.abort()}},[f.title,f.platform]);
   const pickCover=async e=>{const file=e.target.files&&e.target.files[0];e.target.value='';if(!file)return;setErr('');
@@ -810,8 +823,9 @@ function Admin({games,store,all}){
       <label>Genre utama<select id="a-genre" value=${f.genre} onChange=${e=>setF(x=>({...x,genre:e.target.value,genreAuto:false}))}>${GENRES.map(x=>html`<option key=${x} value=${x}>${GENRE_LABEL[x]||x}</option>`)}</select></label>
       <label>Pengembang${devHint&&html` <small class="muted">· ${devHint}</small>`}<input id="a-dev" type="text" placeholder="Terisi otomatis dari judul game" value=${f.dev} onInput=${e=>setF(x=>({...x,dev:e.target.value,devAuto:false}))}/></label>
       <div class="full"><div class="muted" style=${{fontSize:'13px',marginBottom:'6px'}}>Kategori tambahan</div><div class="chips">${GENRES.filter(x=>x!==f.genre).map(x=>html`<button type="button" key=${x} class=${'chip'+(f.cats.includes(x)?' on':'')} onClick=${()=>set('cats',f.cats.includes(x)?f.cats.filter(c=>c!==x):[...f.cats,x])}>${GENRE_LABEL[x]||x}</button>`)}</div></div>
-      <label class="full">Deskripsi singkat<textarea id="a-desc" rows="2" value=${f.desc} onInput=${e=>set('desc',e.target.value)}></textarea></label>
-      <label class="full">Deskripsi lengkap<textarea id="a-long" rows="3" value=${f.long} onInput=${e=>set('long',e.target.value)}></textarea></label>
+      <label class="full">Catatan (info tambahan yang tampil di halaman game)<input id="a-note" type="text" value=${f.note} onInput=${e=>set('note',e.target.value)}/></label>
+      <label class="full">Deskripsi singkat<textarea id="a-desc" rows="2" value=${f.desc} onInput=${e=>setF(x=>({...x,desc:e.target.value,descAuto:false}))}></textarea></label>
+      <label class="full">Deskripsi lengkap<textarea id="a-long" rows="3" value=${f.long} onInput=${e=>setF(x=>({...x,long:e.target.value,descAuto:false}))}></textarea></label>
       <label>Ukuran (GB, kosong bila tidak diketahui)<input id="a-size" type="text" inputmode="text" autocomplete="off" placeholder="contoh: 12.5 atau 800 MB" value=${f.sizeMB} onInput=${e=>set('sizeMB',e.target.value)}/></label>
       <label>Region (pisahkan koma)<input id="a-region" type="text" value=${f.region} onInput=${e=>set('region',e.target.value)}/></label>
       <label>Bahasa<input id="a-lang" type="text" value=${f.lang} onInput=${e=>set('lang',e.target.value)}/></label>
