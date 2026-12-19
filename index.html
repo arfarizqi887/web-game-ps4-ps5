@@ -684,8 +684,8 @@ function Detail({g,games,store,dm,go}){
           <div><dt>Format</dt><dd class="mono">${(g.formats||[]).join(' · ')||'—'}</dd></div>
           <div><dt>Region</dt><dd>${(g.region||[]).join(', ')}</dd></div>
           <div><dt>Bahasa</dt><dd>${(g.lang||[]).join(', ')}</dd></div>
-          <div><dt>Lisensi</dt><dd>${g.source.license}</dd></div>
           <div><dt>Platform</dt><dd>${g.platform}</dd></div>
+          <div><dt>Lisensi</dt><dd>${g.source.license}</dd></div>
           ${g.compat?.note&&html`<div class="wide"><dt>Catatan</dt><dd>${g.compat.note}</dd></div>`}
         </dl>
         <h3 style=${{margin:'22px 0 8px'}}>Tentang</h3><${More} text=${g.long||g.desc}/>
